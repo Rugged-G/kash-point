@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="description"
+        content="Create your KashPoint account and start your earning journey.">
+
+    <title>Create Account - KashPoint</title>
+
+    <!-- External CSS -->
+    <link rel="stylesheet" href="css/register.css">
+</head>
+
+
+<body>
+
+    <main class="register-page">
+
+        <!-- =========================
+             LEFT SIDE
+        ========================== -->
+
+        <section class="register-info">
+
+            <div class="info-content">
+
+                <a href="index.html" class="logo">
+                    Kash<span>Point</span>
+                </a>
+
+
+                <div class="info-main">
+
+                    <span class="info-label">
+                        JOIN KASHPOINT
+                    </span>
+
+                    <h1>
+                        Start your journey
+                        to <span>more rewards.</span>
+                    </h1>
+
+                    <p>
+                        Create your KashPoint account and
+                        discover simple ways to complete tasks,
+                        earn rewards and grow your wallet.
+                    </p>
+
+
+                    <div class="benefits">
+
+                        <div class="benefit">
+
+                            <div class="benefit-icon">
+                                ✓
+                            </div>
+
+                            <div>
+                                <h3>
+                                    Simple to get started
+                                </h3>
+
+                                <p>
+                                    Create your account in just a few steps.
+                                </p>
+                            </div>
+
+                        </div>
+
+
+                        <div class="benefit">
+
+                            <div class="benefit-icon">
+                                ₦
+                            </div>
+
+                            <div>
+                                <h3>
+                                    Track your earnings
+                                </h3>
+
+                                <p>
+                                    Keep your rewards organized in one place.
+                                </p>
+                            </div>
+
+                        </div>
+
+
+                        <div class="benefit">
+
+                            <div class="benefit-icon">
+                                👥
+                            </div>
+
+                            <div>
+                                <h3>
+                                    Invite and earn
+                                </h3>
+
+                                <p>
+                                    Grow your rewards through referrals.
+                                </p>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <p class="copyright">
+                    © 2026 KashPoint. All rights reserved.
+                </p>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- =========================
+             REGISTER FORM
+        ========================== -->
+
+        <section class="register-form-section">
+
+            <div class="register-container">
+
+                <div class="form-header">
+
+                    <a href="index.html" class="mobile-logo">
+                        Kash<span>Point</span>
+                    </a>
+
+                    <h2>
+                        Create your account
+                    </h2>
+
+                    <p>
+                        Enter your details to get started.
+                    </p>
+
+                </div>
+
+
+                <!-- Registration Form -->
+
+                <form id="registerForm" class="register-form">
+
+                    <!-- Full Name -->
+
+                    <div class="form-group">
+
+                        <label for="fullname">
+                            Full Name
+                        </label>
+
+                        <input
+                            type="text"
+                            id="fullname"
+                            name="fullname"
+                            placeholder="Enter your full name"
+                            autocomplete="name"
+                            required
+                        >
+
+                        <small class="error-message" id="fullnameError"></small>
+
+                    </div>
+
+
+                    <!-- Email -->
+
+                    <div class="form-group">
+
+                        <label for="email">
+                            Email Address
+                        </label>
+
+                        <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            placeholder="Enter your email address"
+                            autocomplete="email"
+                            required
+                        >
+
+                        <small class="error-message" id="emailError"></small>
+
+                    </div>
+
+
+                    <!-- Phone -->
+
+                    <div class="form-group">
+
+                        <label for="phone">
+                            Phone Number
+                        </label>
+
+                        <input
+                            type="tel"
+                            id="phone"
+                            name="phone"
+                            placeholder="Enter your phone number"
+                            autocomplete="tel"
+                            required
+                        >
+
+                        <small class="error-message" id="phoneError"></small>
+
+                    </div>
+
+
+                    <!-- Password -->
+
+                    <div class="form-group">
+
+                        <label for="password">
+                            Password
+                        </label>
+
+                        <div class="password-wrapper">
+
+                            <input
+                                type="password"
+                                id="password"
+                                name="password"
+                                placeholder="Create a password"
+                                autocomplete="new-password"
+                                required
+                            >
+
+                            <button
+                                type="button"
+                                class="password-toggle"
+                                id="passwordToggle"
+                                aria-label="Show password"
+                            >
+                                Show
+                            </button>
+
+                        </div>
+
+                        <small class="password-hint">
+                            Use at least 8 characters.
+                        </small>
+
+                        <small class="error-message" id="passwordError"></small>
+
+                    </div>
+
+
+                    <!-- Confirm Password -->
+
+                    <div class="form-group">
+
+                        <label for="confirmPassword">
+                            Confirm Password
+                        </label>
+
+                        <div class="password-wrapper">
+
+                            <input
+                                type="password"
+                                id="confirmPassword"
+                                name="confirmPassword"
+                                placeholder="Confirm your password"
+                                autocomplete="new-password"
+                                required
+                            >
+
+                            <button
+                                type="button"
+                                class="password-toggle"
+                                id="confirmPasswordToggle"
+                                aria-label="Show password"
+                            >
+                                Show
+                            </button>
+
+                        </div>
+
+                        <small class="error-message" id="confirmPasswordError"></small>
+
+                    </div>
+
+
+                    <!-- Referral Code -->
+
+                    <div class="form-group">
+
+                        <label for="referral">
+                            Referral Code
+                            <span>(Optional)</span>
+                        </label>
+
+                        <input
+                            type="text"
+                            id="referral"
+                            name="referral"
+                            placeholder="Enter referral code"
+                        >
+
+                    </div>
+
+
+                    <!-- Terms -->
+
+                    <div class="terms">
+
+                        <label class="checkbox-label">
+
+                            <input
+                                type="checkbox"
+                                id="terms"
+                                name="terms"
+                            >
+
+                            <span>
+                                I agree to the
+                                <a href="#">
+                                    Terms & Conditions
+                                </a>
+                                and
+                                <a href="#">
+                                    Privacy Policy
+                                </a>.
+                            </span>
+
+                        </label>
+
+                        <small
+                            class="error-message"
+                            id="termsError">
+                        </small>
+
+                    </div>
+
+
+                    <!-- Submit -->
+
+                    <button
+                        type="submit"
+                        class="register-btn"
+                        id="registerBtn"
+                    >
+                        Create Account
+                    </button>
+
+
+                    <!-- Success Message -->
+
+                    <div
+                        class="success-message"
+                        id="successMessage">
+                    </div>
+
+                </form>
+
+
+                <!-- Login -->
+
+                <p class="login-text">
+
+                    Already have an account?
+
+                    <a href="login.html">
+                        Login
+                    </a>
+
+                </p>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- External JavaScript -->
+    <script src="Js/register.js"></script>
+
+</body>
+
+</html>

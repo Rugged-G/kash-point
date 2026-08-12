@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="description"
+        content="Login to your KashPoint account and manage your rewards and earnings.">
+
+    <title>Login - KashPoint</title>
+
+    <!-- External CSS -->
+    <link rel="stylesheet" href="css/login.css">
+</head>
+
+
+<body>
+
+    <main class="login-page">
+
+        <!-- =========================
+             LEFT SIDE
+        ========================== -->
+
+        <section class="login-info">
+
+            <div class="info-content">
+
+                <a href="index.html" class="logo">
+                    Kash<span>Point</span>
+                </a>
+
+
+                <div class="info-main">
+
+                    <span class="info-label">
+                        WELCOME BACK
+                    </span>
+
+                    <h1>
+                        Your rewards are
+                        <span>waiting for you.</span>
+                    </h1>
+
+                    <p>
+                        Log in to your KashPoint account and
+                        continue your journey. Track your earnings,
+                        complete tasks and manage your rewards.
+                    </p>
+
+
+                    <div class="login-highlight">
+
+                        <div class="highlight-icon">
+                            ₦
+                        </div>
+
+                        <div>
+
+                            <strong>
+                                Your wallet. Your progress.
+                            </strong>
+
+                            <p>
+                                Everything you need in one place.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <p class="copyright">
+                    © 2026 KashPoint. All rights reserved.
+                </p>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- =========================
+             LOGIN FORM
+        ========================== -->
+
+        <section class="login-form-section">
+
+            <div class="login-container">
+
+                <div class="form-header">
+
+                    <a href="index.html" class="mobile-logo">
+                        Kash<span>Point</span>
+                    </a>
+
+                    <h2>
+                        Welcome back
+                    </h2>
+
+                    <p>
+                        Enter your details to access your account.
+                    </p>
+
+                </div>
+
+
+                <!-- Login Form -->
+
+                <form id="loginForm" class="login-form">
+
+
+                    <!-- Email -->
+
+                    <div class="form-group">
+
+                        <label for="email">
+                            Email Address
+                        </label>
+
+                        <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            placeholder="Enter your email address"
+                            autocomplete="email"
+                            required
+                        >
+
+                        <small
+                            class="error-message"
+                            id="emailError">
+                        </small>
+
+                    </div>
+
+
+                    <!-- Password -->
+
+                    <div class="form-group">
+
+                        <div class="label-row">
+
+                            <label for="password">
+                                Password
+                            </label>
+
+                            <a href="#" id="forgotPassword">
+                                Forgot password?
+                            </a>
+
+                        </div>
+
+
+                        <div class="password-wrapper">
+
+                            <input
+                                type="password"
+                                id="password"
+                                name="password"
+                                placeholder="Enter your password"
+                                autocomplete="current-password"
+                                required
+                            >
+
+                            <button
+                                type="button"
+                                class="password-toggle"
+                                id="passwordToggle"
+                                aria-label="Show password"
+                            >
+                                Show
+                            </button>
+
+                        </div>
+
+                        <small
+                            class="error-message"
+                            id="passwordError">
+                        </small>
+
+                    </div>
+
+
+                    <!-- Remember Me -->
+
+                    <div class="remember-row">
+
+                        <label class="remember-label">
+
+                            <input
+                                type="checkbox"
+                                id="remember"
+                                name="remember"
+                            >
+
+                            <span>
+                                Remember me
+                            </span>
+
+                        </label>
+
+                    </div>
+
+
+                    <!-- Login Button -->
+
+                    <button
+                        type="submit"
+                        class="login-submit"
+                        id="loginBtn"
+                    >
+                        Login
+                    </button>
+
+
+                    <!-- Success Message -->
+
+                    <div
+                        class="success-message"
+                        id="successMessage">
+                    </div>
+
+                </form>
+
+
+                <!-- Divider -->
+
+                <div class="divider">
+                    <span>OR</span>
+                </div>
+
+
+                <!-- Register -->
+
+                <p class="register-text">
+
+                    Don't have an account?
+
+                    <a href="register.html">
+                        Create one
+                    </a>
+
+                </p>
+
+
+                <!-- Back Home -->
+
+                <a href="index.html" class="back-home">
+                    ← Back to home
+                </a>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- External JavaScript -->
+    <script src="Js/login.js"></script>
+
+</body>
+
+</html>

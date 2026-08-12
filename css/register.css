@@ -1,0 +1,645 @@
+/* =====================================================
+   KASHPOINT - REGISTER PAGE
+===================================================== */
+
+
+/* =====================================================
+   RESET
+===================================================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+
+:root {
+    --primary: #111827;
+    --primary-light: #1f2937;
+
+    --accent: #2563eb;
+    --accent-hover: #1d4ed8;
+
+    --background: #f7f8fa;
+
+    --white: #ffffff;
+
+    --text: #111827;
+    --muted: #6b7280;
+
+    --border: #e5e7eb;
+
+    --error: #dc2626;
+    --success: #16a34a;
+}
+
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+
+    background: var(--background);
+
+    color: var(--text);
+
+    line-height: 1.6;
+}
+
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+
+button,
+input {
+    font-family: inherit;
+}
+
+
+/* =====================================================
+   MAIN PAGE
+===================================================== */
+
+.register-page {
+    min-height: 100vh;
+
+    display: flex;
+
+    flex-direction: column;
+}
+
+
+/* =====================================================
+   LEFT INFORMATION SECTION
+===================================================== */
+
+.register-info {
+    display: none;
+
+    background: var(--primary);
+
+    color: var(--white);
+}
+
+
+.info-content {
+    min-height: 100vh;
+
+    max-width: 550px;
+
+    margin: auto;
+
+    padding: 45px;
+
+    display: flex;
+
+    flex-direction: column;
+
+    justify-content: space-between;
+}
+
+
+/* =====================================================
+   LOGO
+===================================================== */
+
+.logo,
+.mobile-logo {
+    font-size: 23px;
+
+    font-weight: 800;
+
+    letter-spacing: -0.5px;
+}
+
+
+.logo span,
+.mobile-logo span {
+    color: #60a5fa;
+}
+
+
+/* =====================================================
+   INFORMATION CONTENT
+===================================================== */
+
+.info-main {
+    max-width: 500px;
+}
+
+
+.info-label {
+    display: inline-block;
+
+    color: #60a5fa;
+
+    font-size: 11px;
+
+    font-weight: 700;
+
+    letter-spacing: 1.5px;
+
+    margin-bottom: 15px;
+}
+
+
+.info-main h1 {
+    font-size: 45px;
+
+    line-height: 1.1;
+
+    letter-spacing: -1.5px;
+
+    margin-bottom: 20px;
+}
+
+
+.info-main h1 span {
+    color: #60a5fa;
+}
+
+
+.info-main > p {
+    color: #cbd5e1;
+
+    font-size: 14px;
+
+    max-width: 450px;
+
+    margin-bottom: 35px;
+}
+
+
+/* =====================================================
+   BENEFITS
+===================================================== */
+
+.benefits {
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 20px;
+}
+
+
+.benefit {
+    display: flex;
+
+    align-items: center;
+
+    gap: 14px;
+}
+
+
+.benefit-icon {
+    width: 42px;
+    height: 42px;
+
+    min-width: 42px;
+
+    background: rgba(255, 255, 255, 0.08);
+
+    border: 1px solid rgba(255, 255, 255, 0.08);
+
+    border-radius: 11px;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    color: #93c5fd;
+
+    font-weight: 700;
+}
+
+
+.benefit h3 {
+    font-size: 14px;
+
+    margin-bottom: 2px;
+}
+
+
+.benefit p {
+    color: #9ca3af;
+
+    font-size: 12px;
+}
+
+
+.copyright {
+    color: #6b7280;
+
+    font-size: 11px;
+}
+
+
+/* =====================================================
+   FORM SECTION
+===================================================== */
+
+.register-form-section {
+    width: 100%;
+
+    min-height: 100vh;
+
+    background: var(--white);
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    padding: 35px 20px;
+}
+
+
+.register-container {
+    width: 100%;
+
+    max-width: 470px;
+}
+
+
+/* =====================================================
+   FORM HEADER
+===================================================== */
+
+.form-header {
+    margin-bottom: 30px;
+}
+
+
+.mobile-logo {
+    display: inline-block;
+
+    color: var(--text);
+
+    margin-bottom: 35px;
+}
+
+
+.form-header h2 {
+    font-size: 29px;
+
+    line-height: 1.2;
+
+    letter-spacing: -0.7px;
+
+    margin-bottom: 8px;
+}
+
+
+.form-header p {
+    color: var(--muted);
+
+    font-size: 13px;
+}
+
+
+/* =====================================================
+   FORM
+===================================================== */
+
+.register-form {
+    width: 100%;
+}
+
+
+.form-group {
+    margin-bottom: 19px;
+}
+
+
+.form-group label {
+    display: block;
+
+    font-size: 13px;
+
+    font-weight: 600;
+
+    margin-bottom: 7px;
+}
+
+
+.form-group label span {
+    color: var(--muted);
+
+    font-weight: 400;
+}
+
+
+.form-group input {
+    width: 100%;
+
+    height: 48px;
+
+    border: 1px solid var(--border);
+
+    border-radius: 9px;
+
+    padding: 0 14px;
+
+    outline: none;
+
+    background: var(--white);
+
+    color: var(--text);
+
+    font-size: 13px;
+
+    transition: 0.2s ease;
+}
+
+
+.form-group input::placeholder {
+    color: #9ca3af;
+}
+
+
+.form-group input:focus {
+    border-color: var(--accent);
+
+    box-shadow:
+        0 0 0 3px rgba(37, 99, 235, 0.08);
+}
+
+
+/* =====================================================
+   PASSWORD
+===================================================== */
+
+.password-wrapper {
+    position: relative;
+}
+
+
+.password-wrapper input {
+    padding-right: 65px;
+}
+
+
+.password-toggle {
+    position: absolute;
+
+    top: 50%;
+    right: 12px;
+
+    transform: translateY(-50%);
+
+    border: none;
+
+    background: transparent;
+
+    color: var(--accent);
+
+    font-size: 12px;
+
+    font-weight: 600;
+
+    cursor: pointer;
+}
+
+
+.password-hint {
+    display: block;
+
+    color: var(--muted);
+
+    font-size: 11px;
+
+    margin-top: 5px;
+}
+
+
+/* =====================================================
+   ERROR MESSAGE
+===================================================== */
+
+.error-message {
+    display: block;
+
+    color: var(--error);
+
+    font-size: 11px;
+
+    margin-top: 5px;
+}
+
+
+/* =====================================================
+   TERMS
+===================================================== */
+
+.terms {
+    margin-top: 5px;
+
+    margin-bottom: 20px;
+}
+
+
+.checkbox-label {
+    display: flex;
+
+    align-items: flex-start;
+
+    gap: 9px;
+
+    color: var(--muted);
+
+    font-size: 11px;
+
+    cursor: pointer;
+}
+
+
+.checkbox-label input {
+    margin-top: 3px;
+
+    accent-color: var(--accent);
+}
+
+
+.checkbox-label a {
+    color: var(--accent);
+
+    font-weight: 600;
+}
+
+
+/* =====================================================
+   REGISTER BUTTON
+===================================================== */
+
+.register-btn {
+    width: 100%;
+
+    height: 50px;
+
+    border: none;
+
+    border-radius: 9px;
+
+    background: var(--primary);
+
+    color: var(--white);
+
+    font-size: 14px;
+
+    font-weight: 700;
+
+    cursor: pointer;
+
+    transition: 0.3s ease;
+}
+
+
+.register-btn:hover {
+    background: var(--primary-light);
+
+    transform: translateY(-1px);
+}
+
+
+.register-btn:disabled {
+    opacity: 0.6;
+
+    cursor: not-allowed;
+
+    transform: none;
+}
+
+
+/* =====================================================
+   SUCCESS MESSAGE
+===================================================== */
+
+.success-message {
+    display: none;
+
+    background: #f0fdf4;
+
+    color: var(--success);
+
+    border: 1px solid #bbf7d0;
+
+    border-radius: 9px;
+
+    padding: 12px;
+
+    font-size: 12px;
+
+    margin-top: 15px;
+
+    text-align: center;
+}
+
+
+.success-message.show {
+    display: block;
+}
+
+
+/* =====================================================
+   LOGIN TEXT
+===================================================== */
+
+.login-text {
+    text-align: center;
+
+    color: var(--muted);
+
+    font-size: 12px;
+
+    margin-top: 22px;
+}
+
+
+.login-text a {
+    color: var(--accent);
+
+    font-weight: 700;
+}
+
+
+/* =====================================================
+   TABLET / DESKTOP
+===================================================== */
+
+@media (min-width: 800px) {
+
+    .register-page {
+        flex-direction: row;
+    }
+
+
+    .register-info {
+        display: block;
+
+        width: 48%;
+    }
+
+
+    .register-form-section {
+        width: 52%;
+
+        padding: 50px;
+    }
+
+
+    .mobile-logo {
+        display: none;
+    }
+
+}
+
+
+/* =====================================================
+   LARGE DESKTOP
+===================================================== */
+
+@media (min-width: 1100px) {
+
+    .register-info {
+        width: 50%;
+    }
+
+
+    .register-form-section {
+        width: 50%;
+    }
+
+
+    .info-main h1 {
+        font-size: 52px;
+    }
+
+}
+
+
+/* =====================================================
+   SMALL MOBILE
+===================================================== */
+
+@media (max-width: 400px) {
+
+    .register-form-section {
+        padding: 25px 16px;
+    }
+
+
+    .form-header h2 {
+        font-size: 25px;
+    }
+
+
+    .form-group {
+        margin-bottom: 16px;
+    }
+
+}

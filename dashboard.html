@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <meta
+        name="description"
+        content="KashPoint user dashboard"
+    >
+
+    <title>KashPoint Dashboard</title>
+
+    <link rel="stylesheet"href="css/dashboard.css">
+
+</head>
+
+
+<body>
+
+    <div class="dashboard">
+
+
+        <header class="topbar">
+
+            <div class="user-info">
+
+                <div
+                    class="avatar"
+                    id="userAvatar"
+                >
+                    K
+                </div>
+
+                <div>
+
+                    <p class="welcome">
+                        Welcome back,
+                    </p>
+
+                    <h2 id="userName">
+                        User
+                    </h2>
+
+                </div>
+
+            </div>
+
+
+            <button
+                class="notification-btn"
+                type="button"
+            >
+                🔔
+            </button>
+
+        </header>
+
+
+
+        <!-- =================================
+             WALLET
+        ================================== -->
+
+        <section class="wallet-card">
+
+            <div class="wallet-header">
+
+                <div>
+
+                    <p>
+                        Available Balance
+                    </p>
+
+                    <h1 id="walletBalance">
+                        ₦0.00
+                    </h1>
+
+                </div>
+
+
+                <div class="wallet-icon">
+                    ₦
+                </div>
+
+            </div>
+
+
+            <div class="wallet-actions">
+
+                <button
+                    class="deposit-btn"
+                    type="button"
+                >
+                    Deposit
+                </button>
+
+
+                <button
+                    class="withdraw-btn"
+                    type="button"
+                >
+                    Withdraw
+                </button>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- =================================
+             STATISTICS
+        ================================== -->
+
+        <section class="stats-grid">
+
+
+            <div class="stat-card">
+
+                <div class="stat-icon">
+                    💰
+                </div>
+
+                <h3 id="earnings">
+                    ₦0
+                </h3>
+
+                <p>
+                    Total Earnings
+                </p>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <div class="stat-icon">
+                    👥
+                </div>
+
+                <h3 id="referrals">
+                    0
+                </h3>
+
+                <p>
+                    Total Referrals
+                </p>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <div class="stat-icon">
+                    📋
+                </div>
+
+                <h3 id="tasksCompleted">
+                    0
+                </h3>
+
+                <p>
+                    Tasks Completed
+                </p>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <div class="stat-icon">
+                    ⭐
+                </div>
+
+                <h3 id="rewardPoints">
+                    0
+                </h3>
+
+                <p>
+                    Reward Points
+                </p>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- =================================
+             REFERRAL CARD
+        ================================== -->
+
+        <section class="referral-card">
+
+            <div>
+
+                <span class="section-label">
+                    YOUR REFERRAL CODE
+                </span>
+
+                <h2 id="referralCode">
+                    KP000000
+                </h2>
+
+                <p>
+                    Invite a friend and earn ₦500
+                    when they register using your code.
+                </p>
+
+            </div>
+
+
+            <button
+                class="copy-referral"
+                id="copyReferral"
+                type="button"
+            >
+                Copy Code
+            </button>
+
+        </section>
+
+
+
+        <!-- =================================
+             QUICK ACTIONS
+        ================================== -->
+
+        <section class="section">
+
+            <div class="section-title">
+
+                <h3>
+                    Quick Actions
+                </h3>
+
+            </div>
+
+
+            <div class="action-grid">
+
+
+                <button
+                    class="action-btn"
+                    type="button"
+                >
+
+                    <span class="action-icon">
+                        📋
+                    </span>
+
+                    <span>
+                        Tasks
+                    </span>
+
+                </button>
+
+
+                <button
+                    class="action-btn"
+                    type="button"
+                >
+
+                    <span class="action-icon">
+                        👥
+                    </span>
+
+                    <span>
+                        Refer
+                    </span>
+
+                </button>
+
+
+                <button
+                    class="action-btn"
+                    type="button"
+                >
+
+                    <span class="action-icon">
+                        🎁
+                    </span>
+
+                    <span>
+                        Rewards
+                    </span>
+
+                </button>
+
+
+                <button
+                    class="action-btn"
+                    type="button"
+                >
+
+                    <span class="action-icon">
+                        💳
+                    </span>
+
+                    <span>
+                        Wallet
+                    </span>
+
+                </button>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- =================================
+             RECENT ACTIVITY
+        ================================== -->
+
+        <section class="section">
+
+            <div class="section-title">
+
+                <h3>
+                    Recent Activity
+                </h3>
+
+                <a href="#">
+                    View All
+                </a>
+
+            </div>
+
+
+            <div class="activity-list">
+
+
+                <div class="activity-item">
+
+                    <div class="activity-icon success">
+                        🎁
+                    </div>
+
+
+                    <div class="activity-details">
+
+                        <h4>
+                            Welcome Bonus
+                        </h4>
+
+                        <p>
+                            Account registration
+                        </p>
+
+                    </div>
+
+
+                    <strong>
+                        +₦1,000
+                    </strong>
+
+                </div>
+
+
+                <div class="activity-item">
+
+                    <div class="activity-icon">
+                        👥
+                    </div>
+
+
+                    <div class="activity-details">
+
+                        <h4>
+                            Referral Rewards
+                        </h4>
+
+                        <p>
+                            Earn ₦500 per successful referral
+                        </p>
+
+                    </div>
+
+
+                    <strong>
+                        +₦500
+                    </strong>
+
+                </div>
+
+
+            </div>
+
+        </section>
+
+
+
+        <!-- =================================
+             PROMO
+        ================================== -->
+
+        <section class="promo-card">
+
+            <div>
+
+                <h3>
+                    Invite friends & earn ₦500
+                </h3>
+
+                <p>
+                    Share your referral code and earn
+                    ₦500 for every successful referral.
+                </p>
+
+            </div>
+
+
+            <button
+                class="share-btn"
+                type="button"
+                id="shareBtn"
+            >
+                Share Code
+            </button>
+
+        </section>
+
+
+
+        <!-- =================================
+             LOGOUT
+        ================================== -->
+
+        <button
+            class="logout-btn"
+            id="logoutBtn"
+            type="button"
+        >
+            Logout
+        </button>
+
+    </div>
+
+
+
+    <!-- =================================
+         BOTTOM NAVIGATION
+    ================================== -->
+
+    <nav class="bottom-nav">
+
+
+        <a
+            href="dashboard.html"
+            class="nav-item active"
+        >
+
+            <span>
+                🏠
+            </span>
+
+            <small>
+                Home
+            </small>
+
+        </a>
+
+
+        <a
+            href="#"
+            class="nav-item"
+        >
+
+            <span>
+                📋
+            </span>
+
+            <small>
+                Tasks
+            </small>
+
+        </a>
+
+
+        <a
+            href="#"
+            class="nav-item"
+        >
+
+            <span>
+                💳
+            </span>
+
+            <small>
+                Wallet
+            </small>
+
+        </a>
+
+
+        <a
+            href="#"
+            class="nav-item"
+        >
+
+            <span>
+                👥
+            </span>
+
+            <small>
+                Refer
+            </small>
+
+        </a>
+
+
+        <a
+            href="#"
+            class="nav-item"
+        >
+
+            <span>
+                👤
+            </span>
+
+            <small>
+                Profile
+            </small>
+
+        </a>
+
+    </nav>
+
+
+
+    <!-- External JavaScript -->
+
+    <script src="Js/dashboard.js"></script>
+
+</body>
+
+</html>
