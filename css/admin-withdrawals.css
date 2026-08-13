@@ -1,0 +1,670 @@
+/* =====================================================
+   KASHPOINT - ADMIN WITHDRAWALS CSS
+===================================================== */
+
+
+/* =====================================================
+   RESET
+===================================================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+
+body {
+
+    font-family:
+        Arial,
+        Helvetica,
+        sans-serif;
+
+    background:
+        #f5f7fb;
+
+    color:
+        #1f2937;
+
+    min-height:
+        100vh;
+
+}
+
+
+/* =====================================================
+   HEADER
+===================================================== */
+
+.admin-header {
+
+    width:
+        100%;
+
+    padding:
+        20px 30px;
+
+    background:
+        #ffffff;
+
+    border-bottom:
+        1px solid #e5e7eb;
+
+    display:
+        flex;
+
+    align-items:
+        center;
+
+    justify-content:
+        space-between;
+
+    gap:
+        20px;
+
+}
+
+
+.admin-label {
+
+    font-size:
+        12px;
+
+    font-weight:
+        700;
+
+    letter-spacing:
+        1.5px;
+
+    color:
+        #2563eb;
+
+    margin-bottom:
+        5px;
+
+}
+
+
+.admin-header h1 {
+
+    font-size:
+        26px;
+
+    color:
+        #111827;
+
+}
+
+
+/* =====================================================
+   HEADER ACTIONS
+===================================================== */
+
+.header-actions {
+
+    display:
+        flex;
+
+    gap:
+        10px;
+
+}
+
+
+.header-actions button {
+
+    border:
+        none;
+
+    padding:
+        11px 18px;
+
+    border-radius:
+        8px;
+
+    cursor:
+        pointer;
+
+    font-weight:
+        600;
+
+    font-size:
+        14px;
+
+}
+
+
+#refreshBtn {
+
+    background:
+        #eff6ff;
+
+    color:
+        #2563eb;
+
+}
+
+
+#logoutBtn {
+
+    background:
+        #fee2e2;
+
+    color:
+        #dc2626;
+
+}
+
+
+.header-actions button:hover {
+
+    opacity:
+        0.85;
+
+}
+
+
+/* =====================================================
+   MAIN CONTAINER
+===================================================== */
+
+.admin-container {
+
+    width:
+        100%;
+
+    max-width:
+        1100px;
+
+    margin:
+        0 auto;
+
+    padding:
+        35px 20px 60px;
+
+}
+
+
+/* =====================================================
+   PAGE INTRO
+===================================================== */
+
+.page-intro {
+
+    margin-bottom:
+        25px;
+
+}
+
+
+.page-intro h2 {
+
+    font-size:
+        22px;
+
+    margin-bottom:
+        7px;
+
+    color:
+        #111827;
+
+}
+
+
+.page-intro p {
+
+    color:
+        #6b7280;
+
+    font-size:
+        14px;
+
+}
+
+
+/* =====================================================
+   WITHDRAWAL LIST
+===================================================== */
+
+.withdrawal-list {
+
+    display:
+        flex;
+
+    flex-direction:
+        column;
+
+    gap:
+        18px;
+
+}
+
+
+/* =====================================================
+   WITHDRAWAL ITEM
+===================================================== */
+
+.withdrawal-item {
+
+    background:
+        #ffffff;
+
+    border:
+        1px solid #e5e7eb;
+
+    border-radius:
+        14px;
+
+    padding:
+        22px;
+
+    display:
+        flex;
+
+    justify-content:
+        space-between;
+
+    gap:
+        25px;
+
+    box-shadow:
+        0 4px 15px rgba(0, 0, 0, 0.04);
+
+}
+
+
+/* =====================================================
+   WITHDRAWAL INFORMATION
+===================================================== */
+
+.withdrawal-info {
+
+    flex:
+        1;
+
+}
+
+
+.withdrawal-info h3 {
+
+    font-size:
+        25px;
+
+    color:
+        #111827;
+
+    margin-bottom:
+        15px;
+
+}
+
+
+.withdrawal-info p {
+
+    font-size:
+        14px;
+
+    color:
+        #6b7280;
+
+    margin-bottom:
+        8px;
+
+    word-break:
+        break-word;
+
+}
+
+
+.withdrawal-info strong {
+
+    color:
+        #374151;
+
+}
+
+
+/* =====================================================
+   STATUS
+===================================================== */
+
+.withdrawal-status {
+
+    display:
+        inline-block;
+
+    margin-top:
+        8px;
+
+    padding:
+        6px 12px;
+
+    border-radius:
+        20px;
+
+    font-size:
+        12px;
+
+    font-weight:
+        700;
+
+}
+
+
+.withdrawal-status.pending {
+
+    background:
+        #fef3c7;
+
+    color:
+        #92400e;
+
+}
+
+
+.withdrawal-status.approved {
+
+    background:
+        #dcfce7;
+
+    color:
+        #166534;
+
+}
+
+
+.withdrawal-status.rejected {
+
+    background:
+        #fee2e2;
+
+    color:
+        #991b1b;
+
+}
+
+
+/* =====================================================
+   ACTIONS
+===================================================== */
+
+.withdrawal-actions {
+
+    min-width:
+        150px;
+
+    display:
+        flex;
+
+    flex-direction:
+        column;
+
+    justify-content:
+        center;
+
+    gap:
+        10px;
+
+}
+
+
+.withdrawal-actions button {
+
+    width:
+        100%;
+
+    border:
+        none;
+
+    padding:
+        12px 15px;
+
+    border-radius:
+        8px;
+
+    cursor:
+        pointer;
+
+    font-size:
+        14px;
+
+    font-weight:
+        700;
+
+}
+
+
+.approve-withdrawal-btn {
+
+    background:
+        #16a34a;
+
+    color:
+        #ffffff;
+
+}
+
+
+.reject-withdrawal-btn {
+
+    background:
+        #dc2626;
+
+    color:
+        #ffffff;
+
+}
+
+
+.withdrawal-actions button:hover {
+
+    opacity:
+        0.85;
+
+}
+
+
+/* =====================================================
+   PROCESSED LABEL
+===================================================== */
+
+.processed-label {
+
+    min-width:
+        120px;
+
+    align-self:
+        center;
+
+    text-align:
+        center;
+
+    padding:
+        10px 15px;
+
+    border-radius:
+        8px;
+
+    background:
+        #f3f4f6;
+
+    color:
+        #6b7280;
+
+    font-size:
+        13px;
+
+    font-weight:
+        700;
+
+}
+
+
+/* =====================================================
+   LOADING
+===================================================== */
+
+.loading {
+
+    text-align:
+        center;
+
+    padding:
+        50px 20px;
+
+    color:
+        #6b7280;
+
+}
+
+
+/* =====================================================
+   EMPTY
+===================================================== */
+
+.empty-withdrawals {
+
+    text-align:
+        center;
+
+    padding:
+        60px 20px;
+
+    background:
+        #ffffff;
+
+    border:
+        1px solid #e5e7eb;
+
+    border-radius:
+        14px;
+
+    color:
+        #6b7280;
+
+}
+
+
+/* =====================================================
+   ERROR
+===================================================== */
+
+.error-message {
+
+    text-align:
+        center;
+
+    padding:
+        40px 20px;
+
+    background:
+        #fef2f2;
+
+    border:
+        1px solid #fecaca;
+
+    border-radius:
+        12px;
+
+    color:
+        #b91c1c;
+
+}
+
+
+/* =====================================================
+   MOBILE
+===================================================== */
+
+@media (
+    max-width: 700px
+) {
+
+    .admin-header {
+
+        padding:
+            18px;
+
+        align-items:
+            flex-start;
+
+        flex-direction:
+            column;
+
+    }
+
+
+    .admin-header h1 {
+
+        font-size:
+            22px;
+
+    }
+
+
+    .header-actions {
+
+        width:
+            100%;
+
+    }
+
+
+    .header-actions button {
+
+        flex:
+            1;
+
+    }
+
+
+    .admin-container {
+
+        padding:
+            25px 15px 50px;
+
+    }
+
+
+    .withdrawal-item {
+
+        flex-direction:
+            column;
+
+        padding:
+            18px;
+
+    }
+
+
+    .withdrawal-actions {
+
+        width:
+            100%;
+
+        min-width:
+            0;
+
+        flex-direction:
+            row;
+
+    }
+
+
+    .withdrawal-actions button {
+
+        flex:
+            1;
+
+    }
+
+
+    .processed-label {
+
+        align-self:
+            flex-start;
+
+    }
+
+}

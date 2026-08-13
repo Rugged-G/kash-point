@@ -1,13 +1,3 @@
-/* =====================================================
-   KASHPOINT - ADMIN JAVASCRIPT
-   REAL-TIME DEPOSIT SYSTEM
-===================================================== */
-
-
-/* =====================================================
-   FIREBASE IMPORTS
-===================================================== */
-
 import {
     auth,
     db
@@ -28,8 +18,10 @@ import {
     doc,
     getDoc,
     updateDoc,
-    increment
+    increment,
+    runTransaction
 } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
+
 
 
 /* =====================================================
@@ -40,18 +32,34 @@ const ADMIN_UID =
     "JCgCx1vg8EM1BitWbrUH65CJvS02";
 
 
+
 /* =====================================================
    GET HTML ELEMENTS
 ===================================================== */
 
 const depositList =
-    document.getElementById("depositList");
+    document.getElementById(
+        "depositList"
+    );
+
+
+const withdrawalList =
+    document.getElementById(
+        "withdrawalList"
+    );
+
 
 const refreshBtn =
-    document.getElementById("refreshBtn");
+    document.getElementById(
+        "refreshBtn"
+    );
+
 
 const logoutBtn =
-    document.getElementById("logoutBtn");
+    document.getElementById(
+        "logoutBtn"
+    );
+
 
 
 /* =====================================================
@@ -61,11 +69,18 @@ const logoutBtn =
 let currentUser = null;
 
 
+
 /* =====================================================
-   REAL-TIME LISTENER
+   LISTENER VARIABLES
 ===================================================== */
 
-let unsubscribeDeposits = null;
+let unsubscribeDeposits =
+    null;
+
+
+let unsubscribeWithdrawals =
+    null;
+
 
 
 /* =====================================================
@@ -88,10 +103,6 @@ onAuthStateChanged(
 
         if (!firebaseUser) {
 
-            console.log(
-                "No Firebase user logged in."
-            );
-
             window.location.href =
                 "login.html";
 
@@ -107,12 +118,6 @@ onAuthStateChanged(
         if (
             firebaseUser.uid !== ADMIN_UID
         ) {
-
-            console.log(
-                "Access denied:",
-                firebaseUser.uid
-            );
-
 
             alert(
                 "Access denied. This page is for administrators only."
@@ -142,13 +147,16 @@ onAuthStateChanged(
 
 
         /* =============================================
-           START REAL-TIME DEPOSIT LISTENER
+           START BOTH LISTENERS
         ============================================== */
 
         loadDeposits();
 
+        loadWithdrawals();
+
     }
 );
+
 
 
 /* =====================================================
@@ -157,15 +165,10 @@ onAuthStateChanged(
 
 function loadDeposits() {
 
-    console.log(
-        "Starting real-time deposit listener..."
-    );
-
-
     if (!depositList) {
 
         console.error(
-            "depositList element was not found in admin.html"
+            "depositList was not found."
         );
 
         return;
@@ -190,7 +193,8 @@ function loadDeposits() {
 
         unsubscribeDeposits();
 
-        unsubscribeDeposits = null;
+        unsubscribeDeposits =
+            null;
 
     }
 
@@ -210,10 +214,6 @@ function loadDeposits() {
             );
 
 
-        /* =============================================
-           REAL-TIME FIRESTORE LISTENER
-        ============================================== */
-
         unsubscribeDeposits =
             onSnapshot(
 
@@ -226,10 +226,6 @@ function loadDeposits() {
                         snapshot.size
                     );
 
-
-                    /* =================================
-                       NO DEPOSITS
-                    ================================== */
 
                     if (
                         snapshot.empty
@@ -248,29 +244,15 @@ function loadDeposits() {
                     }
 
 
-                    /* =================================
-                       CLEAR OLD CONTENT
-                    ================================== */
+                    depositList.innerHTML =
+                        "";
 
-                    depositList.innerHTML = "";
-
-
-                    /* =================================
-                       DISPLAY EVERY DEPOSIT
-                    ================================== */
 
                     snapshot.forEach(
                         function (depositDoc) {
 
                             const deposit =
                                 depositDoc.data();
-
-
-                            console.log(
-                                "Deposit:",
-                                depositDoc.id,
-                                deposit
-                            );
 
 
                             const depositItem =
@@ -282,10 +264,6 @@ function loadDeposits() {
                             depositItem.className =
                                 "deposit-item";
 
-
-                            /* =============================
-                               DATE
-                            ============================== */
 
                             let dateText =
                                 "Date unavailable";
@@ -307,28 +285,16 @@ function loadDeposits() {
                             }
 
 
-                            /* =============================
-                               STATUS
-                            ============================== */
-
                             const status =
                                 deposit.status ||
                                 "Pending";
 
-
-                            /* =============================
-                               AMOUNT
-                            ============================== */
 
                             const amount =
                                 Number(
                                     deposit.amount || 0
                                 );
 
-
-                            /* =============================
-                               CREATE DEPOSIT CARD
-                            ============================== */
 
                             depositItem.innerHTML = `
 
@@ -436,7 +402,7 @@ function loadDeposits() {
                 function (error) {
 
                     console.error(
-                        "REAL-TIME FIRESTORE ERROR:",
+                        "Deposit listener error:",
                         error
                     );
 
@@ -453,7 +419,6 @@ function loadDeposits() {
 
             );
 
-
     } catch (error) {
 
         console.error(
@@ -461,22 +426,15 @@ function loadDeposits() {
             error
         );
 
-
-        depositList.innerHTML = `
-
-            <p class="error-message">
-                Unable to load deposits.
-            </p>
-
-        `;
-
     }
 
 }
 
 
+
 /* =====================================================
    APPROVE DEPOSIT
+   EXISTING SYSTEM PRESERVED
 ===================================================== */
 
 async function approveDeposit(
@@ -497,10 +455,6 @@ async function approveDeposit(
 
 
     try {
-
-        /* =============================================
-           GET DEPOSIT
-        ============================================== */
 
         const depositRef =
             doc(
@@ -533,10 +487,6 @@ async function approveDeposit(
             depositSnapshot.data();
 
 
-        /* =============================================
-           PREVENT DOUBLE PROCESSING
-        ============================================== */
-
         if (
             deposit.status === "Approved"
         ) {
@@ -562,10 +512,6 @@ async function approveDeposit(
 
         }
 
-
-        /* =============================================
-           GET CUSTOMER
-        ============================================== */
 
         const userRef =
             doc(
@@ -594,10 +540,6 @@ async function approveDeposit(
         }
 
 
-        /* =============================================
-           ADD MONEY
-        ============================================== */
-
         await updateDoc(
             userRef,
             {
@@ -619,10 +561,6 @@ async function approveDeposit(
             }
         );
 
-
-        /* =============================================
-           UPDATE DEPOSIT STATUS
-        ============================================== */
 
         await updateDoc(
             depositRef,
@@ -646,13 +584,6 @@ async function approveDeposit(
         );
 
 
-        /*
-           DO NOT CALL loadDeposits() HERE.
-
-           Firestore's onSnapshot listener
-           automatically updates the screen.
-        */
-
     } catch (error) {
 
         console.error(
@@ -668,6 +599,7 @@ async function approveDeposit(
     }
 
 }
+
 
 
 /* =====================================================
@@ -692,10 +624,6 @@ async function rejectDeposit(
 
 
     try {
-
-        /* =============================================
-           GET DEPOSIT
-        ============================================== */
 
         const depositRef =
             doc(
@@ -728,10 +656,6 @@ async function rejectDeposit(
             depositSnapshot.data();
 
 
-        /* =============================================
-           PREVENT DOUBLE PROCESSING
-        ============================================== */
-
         if (
             deposit.status === "Approved"
         ) {
@@ -758,10 +682,6 @@ async function rejectDeposit(
         }
 
 
-        /* =============================================
-           UPDATE STATUS
-        ============================================== */
-
         await updateDoc(
             depositRef,
             {
@@ -784,11 +704,6 @@ async function rejectDeposit(
         );
 
 
-        /*
-           onSnapshot automatically updates
-           the admin dashboard.
-        */
-
     } catch (error) {
 
         console.error(
@@ -806,8 +721,703 @@ async function rejectDeposit(
 }
 
 
+
 /* =====================================================
-   APPROVE / REJECT BUTTONS
+   LOAD WITHDRAWALS IN REAL TIME
+===================================================== */
+
+function loadWithdrawals() {
+
+    if (!withdrawalList) {
+
+        console.error(
+            "withdrawalList was not found in admin.html"
+        );
+
+        return;
+
+    }
+
+
+    withdrawalList.innerHTML = `
+
+        <p class="loading">
+            Loading withdrawals...
+        </p>
+
+    `;
+
+
+    /* =============================================
+       STOP OLD LISTENER
+    ============================================== */
+
+    if (unsubscribeWithdrawals) {
+
+        unsubscribeWithdrawals();
+
+        unsubscribeWithdrawals =
+            null;
+
+    }
+
+
+    try {
+
+        const withdrawalsQuery =
+            query(
+                collection(
+                    db,
+                    "withdrawals"
+                ),
+                orderBy(
+                    "createdAt",
+                    "desc"
+                )
+            );
+
+
+        unsubscribeWithdrawals =
+            onSnapshot(
+
+                withdrawalsQuery,
+
+                function (snapshot) {
+
+                    console.log(
+                        "Withdrawals found:",
+                        snapshot.size
+                    );
+
+
+                    /* =================================
+                       NO WITHDRAWALS
+                    ================================== */
+
+                    if (
+                        snapshot.empty
+                    ) {
+
+                        withdrawalList.innerHTML = `
+
+                            <p class="empty-deposits">
+                                No withdrawal requests yet.
+                            </p>
+
+                        `;
+
+                        return;
+
+                    }
+
+
+                    withdrawalList.innerHTML =
+                        "";
+
+
+                    /* =================================
+                       DISPLAY WITHDRAWALS
+                    ================================== */
+
+                    snapshot.forEach(
+                        function (withdrawalDoc) {
+
+                            const withdrawal =
+                                withdrawalDoc.data();
+
+
+                            const withdrawalItem =
+                                document.createElement(
+                                    "div"
+                                );
+
+
+                            withdrawalItem.className =
+                                "withdrawal-item";
+
+
+                            const amount =
+                                Number(
+                                    withdrawal.amount || 0
+                                );
+
+
+                            const status =
+                                withdrawal.status ||
+                                "Pending";
+
+
+                            let dateText =
+                                "Date unavailable";
+
+
+                            if (
+                                withdrawal.createdAt &&
+                                typeof withdrawal.createdAt.toDate ===
+                                    "function"
+                            ) {
+
+                                dateText =
+                                    withdrawal.createdAt
+                                        .toDate()
+                                        .toLocaleString(
+                                            "en-NG"
+                                        );
+
+                            }
+
+
+                            withdrawalItem.innerHTML = `
+
+                                <div class="withdrawal-info">
+
+                                    <h3>
+                                        ₦${amount.toLocaleString(
+                                            "en-NG",
+                                            {
+                                                minimumFractionDigits: 2,
+                                                maximumFractionDigits: 2
+                                            }
+                                        )}
+                                    </h3>
+
+
+                                    <p>
+                                        <strong>User ID:</strong>
+                                        ${withdrawal.userId || "N/A"}
+                                    </p>
+
+
+                                    <p>
+                                        <strong>Email:</strong>
+                                        ${withdrawal.userEmail || "N/A"}
+                                    </p>
+
+
+                                    <p>
+                                        <strong>Bank:</strong>
+                                        ${withdrawal.bankName || withdrawal.bank || "N/A"}
+                                    </p>
+
+
+                                    <p>
+                                        <strong>Account Number:</strong>
+                                        ${withdrawal.accountNumber || "N/A"}
+                                    </p>
+
+
+                                    <p>
+                                        <strong>Account Name:</strong>
+                                        ${withdrawal.accountName || "N/A"}
+                                    </p>
+
+
+                                    <p>
+                                        <strong>Date:</strong>
+                                        ${dateText}
+                                    </p>
+
+
+                                    <span
+                                        class="withdrawal-status ${status.toLowerCase()}"
+                                    >
+                                        ${status}
+                                    </span>
+
+                                </div>
+
+
+                                <div class="withdrawal-actions">
+
+                                    ${
+                                        status === "Pending"
+
+                                        ?
+
+                                        `
+
+                                            <button
+                                                class="withdrawal-approve-btn"
+                                                data-id="${withdrawalDoc.id}"
+                                            >
+                                                Approve
+                                            </button>
+
+
+                                            <button
+                                                class="withdrawal-reject-btn"
+                                                data-id="${withdrawalDoc.id}"
+                                            >
+                                                Reject
+                                            </button>
+
+                                        `
+
+                                        :
+
+                                        `
+
+                                            <span class="processed-label">
+                                                ${status}
+                                            </span>
+
+                                        `
+                                    }
+
+                                </div>
+
+                            `;
+
+
+                            withdrawalList.appendChild(
+                                withdrawalItem
+                            );
+
+                        }
+                    );
+
+                },
+
+                function (error) {
+
+                    console.error(
+                        "Withdrawal listener error:",
+                        error
+                    );
+
+
+                    withdrawalList.innerHTML = `
+
+                        <p class="error-message">
+                            Unable to load withdrawals.
+                        </p>
+
+                    `;
+
+                }
+
+            );
+
+    } catch (error) {
+
+        console.error(
+            "Failed to start withdrawal listener:",
+            error
+        );
+
+    }
+
+}
+
+
+
+/* =====================================================
+   APPROVE WITHDRAWAL
+   SAFE WALLET DEDUCTION
+===================================================== */
+
+async function approveWithdrawal(
+    withdrawalId
+) {
+
+    const confirmApproval =
+        confirm(
+            "Approve this withdrawal and deduct the amount from the customer's wallet?"
+        );
+
+
+    if (!confirmApproval) {
+
+        return;
+
+    }
+
+
+    try {
+
+        /* =============================================
+           REFERENCES
+        ============================================== */
+
+        const withdrawalRef =
+            doc(
+                db,
+                "withdrawals",
+                withdrawalId
+            );
+
+
+        const withdrawalSnapshot =
+            await getDoc(
+                withdrawalRef
+            );
+
+
+        if (
+            !withdrawalSnapshot.exists()
+        ) {
+
+            alert(
+                "Withdrawal request was not found."
+            );
+
+            return;
+
+        }
+
+
+        const withdrawal =
+            withdrawalSnapshot.data();
+
+
+        /* =============================================
+           CHECK STATUS
+        ============================================== */
+
+        if (
+            withdrawal.status === "Approved"
+        ) {
+
+            alert(
+                "This withdrawal has already been approved."
+            );
+
+            return;
+
+        }
+
+
+        if (
+            withdrawal.status === "Rejected"
+        ) {
+
+            alert(
+                "This withdrawal has already been rejected."
+            );
+
+            return;
+
+        }
+
+
+        const amount =
+            Number(
+                withdrawal.amount || 0
+            );
+
+
+        if (
+            amount <= 0
+        ) {
+
+            alert(
+                "Invalid withdrawal amount."
+            );
+
+            return;
+
+        }
+
+
+        const userRef =
+            doc(
+                db,
+                "users",
+                withdrawal.userId
+            );
+
+
+        /* =============================================
+           SAFE FIRESTORE TRANSACTION
+        ============================================== */
+
+        await runTransaction(
+            db,
+            async function (transaction) {
+
+                const latestWithdrawal =
+                    await transaction.get(
+                        withdrawalRef
+                    );
+
+
+                if (
+                    !latestWithdrawal.exists()
+                ) {
+
+                    throw new Error(
+                        "Withdrawal request no longer exists."
+                    );
+
+                }
+
+
+                const latestData =
+                    latestWithdrawal.data();
+
+
+                /* =====================================
+                   PREVENT DOUBLE APPROVAL
+                ====================================== */
+
+                if (
+                    latestData.status !== "Pending"
+                ) {
+
+                    throw new Error(
+                        `Withdrawal is already ${latestData.status || "processed"}.`
+                    );
+
+                }
+
+
+                const userSnapshot =
+                    await transaction.get(
+                        userRef
+                    );
+
+
+                if (
+                    !userSnapshot.exists()
+                ) {
+
+                    throw new Error(
+                        "Customer account could not be found."
+                    );
+
+                }
+
+
+                const user =
+                    userSnapshot.data();
+
+
+                const currentBalance =
+                    Number(
+                        user.walletBalance || 0
+                    );
+
+
+                /* =====================================
+                   CHECK BALANCE
+                ====================================== */
+
+                if (
+                    currentBalance < amount
+                ) {
+
+                    throw new Error(
+                        "INSUFFICIENT_BALANCE"
+                    );
+
+                }
+
+
+                /* =====================================
+                   DEDUCT WALLET
+                ====================================== */
+
+                transaction.update(
+                    userRef,
+                    {
+
+                        walletBalance:
+                            increment(
+                                -amount
+                            ),
+
+                        totalWithdrawals:
+                            increment(
+                                amount
+                            )
+
+                    }
+                );
+
+
+                /* =====================================
+                   APPROVE WITHDRAWAL
+                ====================================== */
+
+                transaction.update(
+                    withdrawalRef,
+                    {
+
+                        status:
+                            "Approved",
+
+                        approvedAt:
+                            new Date(),
+
+                        approvedBy:
+                            currentUser.uid
+
+                    }
+                );
+
+            }
+        );
+
+
+        alert(
+            "Withdrawal approved and wallet balance deducted successfully."
+        );
+
+
+    } catch (error) {
+
+        console.error(
+            "Approve withdrawal error:",
+            error
+        );
+
+
+        if (
+            error.message ===
+            "INSUFFICIENT_BALANCE"
+        ) {
+
+            alert(
+                "This customer does not have enough wallet balance for this withdrawal."
+            );
+
+            return;
+
+        }
+
+
+        alert(
+            error.message ||
+            "Unable to approve withdrawal."
+        );
+
+    }
+
+}
+
+
+
+/* =====================================================
+   REJECT WITHDRAWAL
+===================================================== */
+
+async function rejectWithdrawal(
+    withdrawalId
+) {
+
+    const confirmRejection =
+        confirm(
+            "Are you sure you want to reject this withdrawal?"
+        );
+
+
+    if (!confirmRejection) {
+
+        return;
+
+    }
+
+
+    try {
+
+        const withdrawalRef =
+            doc(
+                db,
+                "withdrawals",
+                withdrawalId
+            );
+
+
+        await runTransaction(
+            db,
+            async function (transaction) {
+
+                const withdrawalSnapshot =
+                    await transaction.get(
+                        withdrawalRef
+                    );
+
+
+                if (
+                    !withdrawalSnapshot.exists()
+                ) {
+
+                    throw new Error(
+                        "Withdrawal request was not found."
+                    );
+
+                }
+
+
+                const withdrawal =
+                    withdrawalSnapshot.data();
+
+
+                /* =====================================
+                   PREVENT DOUBLE PROCESSING
+                ====================================== */
+
+                if (
+                    withdrawal.status !== "Pending"
+                ) {
+
+                    throw new Error(
+                        `Withdrawal is already ${withdrawal.status || "processed"}.`
+                    );
+
+                }
+
+
+                /* =====================================
+                   REJECT
+                ====================================== */
+
+                transaction.update(
+                    withdrawalRef,
+                    {
+
+                        status:
+                            "Rejected",
+
+                        rejectedAt:
+                            new Date(),
+
+                        rejectedBy:
+                            currentUser.uid
+
+                    }
+                );
+
+            }
+        );
+
+
+        alert(
+            "Withdrawal rejected successfully."
+        );
+
+
+    } catch (error) {
+
+        console.error(
+            "Reject withdrawal error:",
+            error
+        );
+
+
+        alert(
+            error.message ||
+            "Unable to reject withdrawal."
+        );
+
+    }
+
+}
+
+
+
+/* =====================================================
+   DEPOSIT BUTTON EVENTS
 ===================================================== */
 
 if (depositList) {
@@ -815,11 +1425,6 @@ if (depositList) {
     depositList.addEventListener(
         "click",
         function (event) {
-
-
-            /* =========================================
-               APPROVE
-            ========================================== */
 
             if (
                 event.target.classList.contains(
@@ -837,10 +1442,6 @@ if (depositList) {
 
             }
 
-
-            /* =========================================
-               REJECT
-            ========================================== */
 
             if (
                 event.target.classList.contains(
@@ -864,8 +1465,67 @@ if (depositList) {
 }
 
 
+
 /* =====================================================
-   REFRESH BUTTON
+   WITHDRAWAL BUTTON EVENTS
+===================================================== */
+
+if (withdrawalList) {
+
+    withdrawalList.addEventListener(
+        "click",
+        function (event) {
+
+            /* =========================================
+               APPROVE WITHDRAWAL
+            ========================================== */
+
+            if (
+                event.target.classList.contains(
+                    "withdrawal-approve-btn"
+                )
+            ) {
+
+                const withdrawalId =
+                    event.target.dataset.id;
+
+
+                approveWithdrawal(
+                    withdrawalId
+                );
+
+            }
+
+
+            /* =========================================
+               REJECT WITHDRAWAL
+            ========================================== */
+
+            if (
+                event.target.classList.contains(
+                    "withdrawal-reject-btn"
+                )
+            ) {
+
+                const withdrawalId =
+                    event.target.dataset.id;
+
+
+                rejectWithdrawal(
+                    withdrawalId
+                );
+
+            }
+
+        }
+    );
+
+}
+
+
+
+/* =====================================================
+   REFRESH
 ===================================================== */
 
 if (refreshBtn) {
@@ -874,21 +1534,15 @@ if (refreshBtn) {
         "click",
         function () {
 
-            /*
-               We don't actually need to manually
-               reload because Firestore is already
-               listening in real time.
-
-               Calling loadDeposits() here simply
-               restarts the listener.
-            */
-
             loadDeposits();
+
+            loadWithdrawals();
 
         }
     );
 
 }
+
 
 
 /* =====================================================
@@ -917,7 +1571,7 @@ if (logoutBtn) {
             try {
 
                 /* =============================
-                   STOP FIRESTORE LISTENER
+                   STOP LISTENERS
                 ============================== */
 
                 if (
@@ -932,8 +1586,20 @@ if (logoutBtn) {
                 }
 
 
+                if (
+                    unsubscribeWithdrawals
+                ) {
+
+                    unsubscribeWithdrawals();
+
+                    unsubscribeWithdrawals =
+                        null;
+
+                }
+
+
                 /* =============================
-                   FIREBASE LOGOUT
+                   LOGOUT
                 ============================== */
 
                 await signOut(
@@ -960,10 +1626,41 @@ if (logoutBtn) {
 }
 
 
+
+/* =====================================================
+   CLEANUP
+===================================================== */
+
+window.addEventListener(
+    "beforeunload",
+    function () {
+
+        if (
+            unsubscribeDeposits
+        ) {
+
+            unsubscribeDeposits();
+
+        }
+
+
+        if (
+            unsubscribeWithdrawals
+        ) {
+
+            unsubscribeWithdrawals();
+
+        }
+
+    }
+);
+
+
+
 /* =====================================================
    CONSOLE
 ===================================================== */
 
 console.log(
-    "KashPoint real-time admin dashboard loaded successfully."
+    "KashPoint admin dashboard loaded."
 );

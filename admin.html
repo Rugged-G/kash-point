@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="en">
 
@@ -36,6 +37,7 @@
         <button
             id="logoutBtn"
             class="logout-btn"
+            type="button"
         >
             Logout
         </button>
@@ -58,11 +60,11 @@
         <section class="page-heading">
 
             <h1>
-                Deposit Management
+                Admin Management
             </h1>
 
             <p>
-                View and manage customer deposit requests.
+                View and manage customer deposits and withdrawals.
             </p>
 
         </section>
@@ -70,20 +72,30 @@
 
 
         <!-- =================================================
-             PENDING DEPOSITS
+             DEPOSIT REQUESTS
         ================================================== -->
 
         <section class="admin-card">
 
             <div class="section-heading">
 
-                <h2>
-                    Deposit Requests
-                </h2>
+                <div>
+
+                    <h2>
+                        Deposit Requests
+                    </h2>
+
+                    <p>
+                        Manage customer deposit requests.
+                    </p>
+
+                </div>
+
 
                 <button
                     id="refreshBtn"
                     class="refresh-btn"
+                    type="button"
                 >
                     Refresh
                 </button>
@@ -105,7 +117,46 @@
         </section>
 
 
+
+        <!-- =================================================
+             WITHDRAWAL REQUESTS
+        ================================================== -->
+
+        <section class="admin-card withdrawal-admin-card">
+
+            <div class="section-heading">
+
+                <div>
+
+                    <h2>
+                        Withdrawal Requests
+                    </h2>
+
+                    <p>
+                        Approve or reject customer withdrawal requests.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div
+                id="withdrawalList"
+                class="withdrawal-list"
+            >
+
+                <p class="loading">
+                    Loading withdrawals...
+                </p>
+
+            </div>
+
+        </section>
+
+
     </main>
+
 
 
     <!-- =====================================================
@@ -116,7 +167,5 @@
         type="module"
         src="Js/admin.js"
     ></script>
-
 </body>
-
 </html>

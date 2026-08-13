@@ -1,6 +1,6 @@
 /* =====================================================
    KASHPOINT - WITHDRAWAL JAVASCRIPT
-   COMPLETE WITHDRAWAL VERSION
+   COMPLETE WORKING VERSION
 ===================================================== */
 
 
@@ -26,7 +26,6 @@ import {
     addDoc,
     query,
     where,
-    orderBy,
     onSnapshot,
     serverTimestamp
 } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
@@ -37,87 +36,40 @@ import {
 ===================================================== */
 
 const availableBalance =
-    document.getElementById(
-        "availableBalance"
-    );
-
+    document.getElementById("availableBalance");
 
 const withdrawalAmount =
-    document.getElementById(
-        "withdrawalAmount"
-    );
-
+    document.getElementById("withdrawalAmount");
 
 const bank =
-    document.getElementById(
-        "bank"
-    );
-
+    document.getElementById("bank");
 
 const accountNumber =
-    document.getElementById(
-        "accountNumber"
-    );
-
+    document.getElementById("accountNumber");
 
 const accountName =
-    document.getElementById(
-        "accountName"
-    );
-
-
-const verifyAccountBtn =
-    document.getElementById(
-        "verifyAccountBtn"
-    );
-
+    document.getElementById("accountName");
 
 const withdrawBtn =
-    document.getElementById(
-        "withdrawBtn"
-    );
-
+    document.getElementById("withdrawBtn");
 
 const withdrawalForm =
-    document.getElementById(
-        "withdrawalForm"
-    );
-
+    document.getElementById("withdrawalForm");
 
 const amountError =
-    document.getElementById(
-        "amountError"
-    );
-
+    document.getElementById("amountError");
 
 const bankError =
-    document.getElementById(
-        "bankError"
-    );
-
+    document.getElementById("bankError");
 
 const accountNumberError =
-    document.getElementById(
-        "accountNumberError"
-    );
-
-
-const verifiedMessage =
-    document.getElementById(
-        "verifiedMessage"
-    );
-
+    document.getElementById("accountNumberError");
 
 const withdrawalHistory =
-    document.getElementById(
-        "withdrawalHistory"
-    );
-
+    document.getElementById("withdrawalHistory");
 
 const successMessage =
-    document.getElementById(
-        "successMessage"
-    );
+    document.getElementById("successMessage");
 
 
 /* =====================================================
@@ -127,18 +79,6 @@ const successMessage =
 let currentUser = null;
 
 let userData = null;
-
-
-/* =====================================================
-   ACCOUNT VERIFICATION STATE
-===================================================== */
-
-let accountVerified = false;
-
-
-/* =====================================================
-   REAL-TIME HISTORY LISTENER
-===================================================== */
 
 let unsubscribeWithdrawals = null;
 
@@ -179,9 +119,7 @@ function formatDate(timestamp) {
 
     return timestamp
         .toDate()
-        .toLocaleString(
-            "en-NG"
-        );
+        .toLocaleString("en-NG");
 
 }
 
@@ -230,7 +168,7 @@ function clearErrors() {
 
 
 /* =====================================================
-   LOAD CUSTOMER
+   LOAD USER
 ===================================================== */
 
 onAuthStateChanged(
@@ -238,7 +176,7 @@ onAuthStateChanged(
     async function (firebaseUser) {
 
         /* =============================================
-           NOT LOGGED IN
+           CHECK LOGIN
         ============================================== */
 
         if (!firebaseUser) {
@@ -271,7 +209,7 @@ onAuthStateChanged(
                 doc(
                     db,
                     "users",
-                    firebaseUser.uid
+                    currentUser.uid
                 );
 
 
@@ -300,14 +238,14 @@ onAuthStateChanged(
 
 
             /* =========================================
-               SHOW BALANCE
+               DISPLAY BALANCE
             ========================================== */
 
             updateBalanceDisplay();
 
 
             /* =========================================
-               START HISTORY
+               LOAD HISTORY
             ========================================== */
 
             loadWithdrawalHistory();
@@ -316,7 +254,7 @@ onAuthStateChanged(
         } catch (error) {
 
             console.error(
-                "Unable to load user:",
+                "Unable to load withdrawal account:",
                 error
             );
 
@@ -332,7 +270,7 @@ onAuthStateChanged(
 
 
 /* =====================================================
-   UPDATE BALANCE DISPLAY
+   UPDATE BALANCE
 ===================================================== */
 
 function updateBalanceDisplay() {
@@ -353,47 +291,7 @@ function updateBalanceDisplay() {
 
 
 /* =====================================================
-   CLEAR ACCOUNT VERIFICATION
-===================================================== */
-
-function clearVerification() {
-
-    accountVerified =
-        false;
-
-
-    if (accountName) {
-
-        accountName.value =
-            "";
-
-    }
-
-
-    if (verifiedMessage) {
-
-        verifiedMessage.textContent =
-            "";
-
-        verifiedMessage.classList.remove(
-            "show"
-        );
-
-    }
-
-
-    if (withdrawBtn) {
-
-        withdrawBtn.disabled =
-            true;
-
-    }
-
-}
-
-
-/* =====================================================
-   ACCOUNT NUMBER INPUT
+   ACCOUNT NUMBER - ONLY NUMBERS
 ===================================================== */
 
 if (accountNumber) {
@@ -402,18 +300,11 @@ if (accountNumber) {
         "input",
         function () {
 
-            /* =========================================
-               ONLY NUMBERS
-            ========================================== */
-
             accountNumber.value =
                 accountNumber.value.replace(
                     /\D/g,
                     ""
                 );
-
-
-            clearVerification();
 
 
             showError(
@@ -437,9 +328,6 @@ if (bank) {
         "change",
         function () {
 
-            clearVerification();
-
-
             showError(
                 bankError,
                 ""
@@ -452,172 +340,7 @@ if (bank) {
 
 
 /* =====================================================
-   VERIFY ACCOUNT
-===================================================== */
-
-if (verifyAccountBtn) {
-
-    verifyAccountBtn.addEventListener(
-        "click",
-        async function () {
-
-            clearErrors();
-
-
-            /* =========================================
-               GET VALUES
-            ========================================== */
-
-            const bankCode =
-                bank.value;
-
-
-            const accountNumberValue =
-                accountNumber.value.trim();
-
-
-            /* =========================================
-               CHECK BANK
-            ========================================== */
-
-            if (!bankCode) {
-
-                showError(
-                    bankError,
-                    "Please select your bank."
-                );
-
-                return;
-
-            }
-
-
-            /* =========================================
-               CHECK ACCOUNT NUMBER
-            ========================================== */
-
-            if (
-                accountNumberValue.length !== 10
-            ) {
-
-                showError(
-                    accountNumberError,
-                    "Account number must contain 10 digits."
-                );
-
-                return;
-
-            }
-
-
-            /* =========================================
-               DISABLE BUTTON
-            ========================================== */
-
-            verifyAccountBtn.disabled =
-                true;
-
-
-            verifyAccountBtn.textContent =
-                "Verifying...";
-
-
-            try {
-
-                /*
-                   =====================================
-                   TEMPORARY ACCOUNT VERIFICATION
-                   =====================================
-
-                   For now we are not connecting
-                   directly to a bank API.
-
-                   We accept the supplied account
-                   details as verified.
-
-                   The secure bank/API verification
-                   can be connected later.
-                */
-
-
-                if (accountName) {
-
-                    /*
-                       If the customer has already
-                       saved an account name, use it.
-
-                       Otherwise use a temporary
-                       placeholder until the API
-                       verification is connected.
-                    */
-
-                    accountName.value =
-                        userData?.accountName ||
-                        currentUser.displayName ||
-                        "Account Holder";
-
-                }
-
-
-                accountVerified =
-                    true;
-
-
-                if (verifiedMessage) {
-
-                    verifiedMessage.textContent =
-                        "Account verified successfully.";
-
-                    verifiedMessage.classList.add(
-                        "show"
-                    );
-
-                }
-
-
-                if (withdrawBtn) {
-
-                    withdrawBtn.disabled =
-                        false;
-
-                }
-
-
-            } catch (error) {
-
-                console.error(
-                    "Account verification error:",
-                    error
-                );
-
-
-                showError(
-                    accountNumberError,
-                    "Unable to verify this account."
-                );
-
-
-                accountVerified =
-                    false;
-
-            }
-
-
-            verifyAccountBtn.disabled =
-                false;
-
-
-            verifyAccountBtn.textContent =
-                "Verify Account";
-
-        }
-    );
-
-}
-
-
-/* =====================================================
-   WITHDRAWAL AMOUNT INPUT
+   AMOUNT INPUT
 ===================================================== */
 
 if (withdrawalAmount) {
@@ -638,16 +361,33 @@ if (withdrawalAmount) {
 
 
 /* =====================================================
+   ACCOUNT NAME INPUT
+===================================================== */
+
+if (accountName) {
+
+    accountName.addEventListener(
+        "input",
+        function () {
+
+            showError(
+                accountNumberError,
+                ""
+            );
+
+        }
+    );
+
+}
+
+
+/* =====================================================
    LOAD WITHDRAWAL HISTORY
 ===================================================== */
 
 function loadWithdrawalHistory() {
 
     if (!withdrawalHistory) {
-
-        console.warn(
-            "withdrawalHistory element was not found."
-        );
 
         return;
 
@@ -665,6 +405,14 @@ function loadWithdrawalHistory() {
 
     try {
 
+        /* =============================================
+           QUERY ONLY BY USER
+
+           We deliberately do not use orderBy()
+           here so Firestore does not require a
+           composite index.
+        ============================================== */
+
         const withdrawalsQuery =
             query(
                 collection(
@@ -675,16 +423,12 @@ function loadWithdrawalHistory() {
                     "userId",
                     "==",
                     currentUser.uid
-                ),
-                orderBy(
-                    "createdAt",
-                    "desc"
                 )
             );
 
 
         /* =============================================
-           STOP PREVIOUS LISTENER
+           REMOVE OLD LISTENER
         ============================================== */
 
         if (unsubscribeWithdrawals) {
@@ -712,7 +456,7 @@ function loadWithdrawalHistory() {
 
 
                     /* =================================
-                       NO HISTORY
+                       NO WITHDRAWALS
                     ================================== */
 
                     if (snapshot.empty) {
@@ -730,6 +474,52 @@ function loadWithdrawalHistory() {
                     }
 
 
+                    /* =================================
+                       GET DOCUMENTS
+                    ================================== */
+
+                    const withdrawals =
+                        snapshot.docs.map(
+                            function (docSnapshot) {
+
+                                return {
+
+                                    id:
+                                        docSnapshot.id,
+
+                                    ...docSnapshot.data()
+
+                                };
+
+                            }
+                        );
+
+
+                    /* =================================
+                       SORT NEWEST FIRST
+                    ================================== */
+
+                    withdrawals.sort(
+                        function (a, b) {
+
+                            const dateA =
+                                a.createdAt?.toMillis
+                                    ? a.createdAt.toMillis()
+                                    : 0;
+
+
+                            const dateB =
+                                b.createdAt?.toMillis
+                                    ? b.createdAt.toMillis()
+                                    : 0;
+
+
+                            return dateB - dateA;
+
+                        }
+                    );
+
+
                     withdrawalHistory.innerHTML =
                         "";
 
@@ -738,12 +528,8 @@ function loadWithdrawalHistory() {
                        DISPLAY HISTORY
                     ================================== */
 
-                    snapshot.forEach(
-                        function (docSnapshot) {
-
-                            const withdrawal =
-                                docSnapshot.data();
-
+                    withdrawals.forEach(
+                        function (withdrawal) {
 
                             const item =
                                 document.createElement(
@@ -764,7 +550,11 @@ function loadWithdrawalHistory() {
 
                             const statusClass =
                                 status
-                                    .toLowerCase();
+                                    .toLowerCase()
+                                    .replace(
+                                        /\s+/g,
+                                        "-"
+                                    );
 
 
                             item.innerHTML = `
@@ -779,9 +569,16 @@ function loadWithdrawalHistory() {
 
 
                                     <p>
-                                        ${withdrawal.bankName || withdrawal.bank || "Bank"}
+                                        ${
+                                            withdrawal.bankName ||
+                                            withdrawal.bank ||
+                                            "Bank"
+                                        }
                                         •
-                                        ${withdrawal.accountNumber || "N/A"}
+                                        ${
+                                            withdrawal.accountNumber ||
+                                            "N/A"
+                                        }
                                     </p>
 
 
@@ -846,7 +643,7 @@ function loadWithdrawalHistory() {
     } catch (error) {
 
         console.error(
-            "Unable to start withdrawal listener:",
+            "Unable to start withdrawal history:",
             error
         );
 
@@ -887,7 +684,7 @@ if (withdrawalForm) {
             if (!currentUser) {
 
                 alert(
-                    "Please login again."
+                    "Your session has expired. Please login again."
                 );
 
                 window.location.href =
@@ -899,7 +696,7 @@ if (withdrawalForm) {
 
 
             /* =========================================
-               GET AMOUNT
+               GET VALUES
             ========================================== */
 
             const amount =
@@ -907,20 +704,6 @@ if (withdrawalForm) {
                     withdrawalAmount.value
                 );
 
-
-            /* =========================================
-               GET BALANCE
-            ========================================== */
-
-            const balance =
-                Number(
-                    userData?.walletBalance || 0
-                );
-
-
-            /* =========================================
-               GET ACCOUNT DETAILS
-            ========================================== */
 
             const bankCode =
                 bank.value;
@@ -934,8 +717,14 @@ if (withdrawalForm) {
                 accountName.value.trim();
 
 
+            const balance =
+                Number(
+                    userData?.walletBalance || 0
+                );
+
+
             /* =========================================
-               CHECK AMOUNT
+               VALIDATE AMOUNT
             ========================================== */
 
             if (
@@ -1006,14 +795,16 @@ if (withdrawalForm) {
 
 
             /* =========================================
-               CHECK VERIFICATION
+               CHECK ACCOUNT NAME
             ========================================== */
 
-            if (!accountVerified) {
+            if (
+                accountNameValue.length < 2
+            ) {
 
                 showError(
                     accountNumberError,
-                    "Please verify your account first."
+                    "Please enter the account name."
                 );
 
                 return;
@@ -1022,7 +813,7 @@ if (withdrawalForm) {
 
 
             /* =========================================
-               DISABLE SUBMIT
+               DISABLE BUTTON
             ========================================== */
 
             withdrawBtn.disabled =
@@ -1036,7 +827,7 @@ if (withdrawalForm) {
             try {
 
                 /* =====================================
-                   CREATE WITHDRAWAL DOCUMENT
+                   CREATE WITHDRAWAL
                 ====================================== */
 
                 const withdrawalData = {
@@ -1085,7 +876,7 @@ if (withdrawalForm) {
 
 
                 /* =====================================
-                   SUCCESS
+                   SUCCESS MESSAGE
                 ====================================== */
 
                 if (successMessage) {
@@ -1117,17 +908,13 @@ if (withdrawalForm) {
                     "";
 
 
-                clearVerification();
-
-
                 /* =====================================
                    IMPORTANT
 
-                   DO NOT DEDUCT WALLET BALANCE HERE.
+                   DO NOT DEDUCT BALANCE HERE.
 
-                   The balance should only be deducted
-                   once the withdrawal is approved by
-                   the admin.
+                   Admin approval will handle the
+                   wallet deduction later.
                 ====================================== */
 
 
@@ -1161,12 +948,19 @@ if (withdrawalForm) {
             }
 
 
+            /* =========================================
+               RESTORE BUTTON
+
+               IMPORTANT:
+               Do NOT leave it permanently disabled.
+            ========================================== */
+
             withdrawBtn.disabled =
-                true;
+                false;
 
 
             withdrawBtn.textContent =
-                "Withdraw";
+                "Submit Withdrawal";
 
         }
     );
@@ -1197,5 +991,5 @@ window.addEventListener(
 ===================================================== */
 
 console.log(
-    "KashPoint withdrawal system loaded."
+    "KashPoint withdrawal system loaded successfully."
 );

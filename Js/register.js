@@ -1,3 +1,8 @@
+/* =====================================================
+   KASHPOINT - REGISTER JAVASCRIPT
+   FIREBASE + REFERRAL BONUS
+===================================================== */
+
 import {
     auth,
     db
@@ -21,41 +26,37 @@ import {
     serverTimestamp
 } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
 
+
+/* =====================================================
+   GET ELEMENTS
+===================================================== */
+
 const registerForm =
     document.getElementById("registerForm");
-
 
 const fullname =
     document.getElementById("fullname");
 
-
 const email =
     document.getElementById("email");
-
 
 const phone =
     document.getElementById("phone");
 
-
 const password =
     document.getElementById("password");
-
 
 const confirmPassword =
     document.getElementById("confirmPassword");
 
-
 const terms =
     document.getElementById("terms");
-
 
 const registerBtn =
     document.getElementById("registerBtn");
 
-
 const successMessage =
     document.getElementById("successMessage");
-
 
 const referralInput =
     document.getElementById("referral");
@@ -63,21 +64,19 @@ const referralInput =
 const passwordToggle =
     document.getElementById("passwordToggle");
 
-
 const confirmPasswordToggle =
-    document.getElementById(
-        "confirmPasswordToggle"
-    );
+    document.getElementById("confirmPasswordToggle");
 
+
+/* =====================================================
+   PASSWORD TOGGLE
+===================================================== */
 
 function togglePassword(input, button) {
 
     if (!input || !button) {
-
         return;
-
     }
-
 
     if (input.type === "password") {
 
@@ -129,16 +128,18 @@ if (confirmPasswordToggle) {
 
 }
 
+
+/* =====================================================
+   ERROR FUNCTIONS
+===================================================== */
+
 function showError(
     elementId,
     message
 ) {
 
     const errorElement =
-        document.getElementById(
-            elementId
-        );
-
+        document.getElementById(elementId);
 
     if (errorElement) {
 
@@ -157,7 +158,6 @@ function clearErrors() {
             ".error-message"
         );
 
-
     errors.forEach(
         function (error) {
 
@@ -168,13 +168,15 @@ function clearErrors() {
 
 }
 
-function isValidEmail(
-    emailValue
-) {
+
+/* =====================================================
+   VALIDATION
+===================================================== */
+
+function isValidEmail(emailValue) {
 
     const emailPattern =
         /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
 
     return emailPattern.test(
         emailValue
@@ -182,13 +184,11 @@ function isValidEmail(
 
 }
 
-function isValidPhone(
-    phoneValue
-) {
+
+function isValidPhone(phoneValue) {
 
     const phonePattern =
         /^[0-9+\-\s]{10,15}$/;
-
 
     return phonePattern.test(
         phoneValue
@@ -196,16 +196,25 @@ function isValidPhone(
 
 }
 
+
+/* =====================================================
+   GENERATE REFERRAL CODE
+===================================================== */
+
 function generateReferralCode() {
 
     return "KP" +
-
         Math.random()
             .toString(36)
             .substring(2, 8)
             .toUpperCase();
 
 }
+
+
+/* =====================================================
+   GET REFERRAL FROM URL
+===================================================== */
 
 function getReferralFromURL() {
 
@@ -214,7 +223,6 @@ function getReferralFromURL() {
             window.location.search
         );
 
-
     return (
         params.get("ref") || ""
     )
@@ -222,6 +230,7 @@ function getReferralFromURL() {
         .toUpperCase();
 
 }
+
 
 const urlReferral =
     getReferralFromURL();
@@ -237,6 +246,11 @@ if (
 
 }
 
+
+/* =====================================================
+   REGISTRATION
+===================================================== */
+
 if (registerForm) {
 
     registerForm.addEventListener(
@@ -245,30 +259,29 @@ if (registerForm) {
 
             event.preventDefault();
 
-
             clearErrors();
+
+
+            /* =========================================
+               GET VALUES
+            ========================================== */
 
             const fullnameValue =
                 fullname.value.trim();
-
 
             const emailValue =
                 email.value
                     .trim()
                     .toLowerCase();
 
-
             const phoneValue =
                 phone.value.trim();
-
 
             const passwordValue =
                 password.value;
 
-
             const confirmPasswordValue =
                 confirmPassword.value;
-
 
             const referralValue =
                 referralInput
@@ -279,6 +292,11 @@ if (registerForm) {
 
 
             let valid = true;
+
+
+            /* =========================================
+               VALIDATE FULL NAME
+            ========================================== */
 
             if (
                 fullnameValue.length < 3
@@ -292,6 +310,11 @@ if (registerForm) {
                 valid = false;
 
             }
+
+
+            /* =========================================
+               VALIDATE EMAIL
+            ========================================== */
 
             if (
                 !isValidEmail(
@@ -308,6 +331,11 @@ if (registerForm) {
 
             }
 
+
+            /* =========================================
+               VALIDATE PHONE
+            ========================================== */
+
             if (
                 !isValidPhone(
                     phoneValue
@@ -323,6 +351,11 @@ if (registerForm) {
 
             }
 
+
+            /* =========================================
+               VALIDATE PASSWORD
+            ========================================== */
+
             if (
                 passwordValue.length < 8
             ) {
@@ -335,6 +368,11 @@ if (registerForm) {
                 valid = false;
 
             }
+
+
+            /* =========================================
+               CONFIRM PASSWORD
+            ========================================== */
 
             if (
                 confirmPasswordValue !==
@@ -350,6 +388,11 @@ if (registerForm) {
 
             }
 
+
+            /* =========================================
+               TERMS
+            ========================================== */
+
             if (
                 !terms.checked
             ) {
@@ -363,21 +406,30 @@ if (registerForm) {
 
             }
 
+
             if (!valid) {
 
                 return;
 
             }
 
+
+            /* =========================================
+               BUTTON
+            ========================================== */
+
             registerBtn.disabled =
                 true;
-
 
             registerBtn.textContent =
                 "Creating account...";
 
 
             try {
+
+                /* =====================================
+                   FIND REFERRER
+                ====================================== */
 
                 let referrerUser = null;
 
@@ -405,14 +457,8 @@ if (registerForm) {
 
 
                     if (
-                        !referralSnapshot.empty
+                        referralSnapshot.empty
                     ) {
-
-                        referrerUser =
-                            referralSnapshot
-                                .docs[0];
-
-                    } else {
 
                         showError(
                             "referralError",
@@ -423,16 +469,23 @@ if (registerForm) {
                         registerBtn.disabled =
                             false;
 
-
                         registerBtn.textContent =
                             "Create Account";
-
 
                         return;
 
                     }
 
+
+                    referrerUser =
+                        referralSnapshot.docs[0];
+
                 }
+
+
+                /* =====================================
+                   CREATE FIREBASE AUTH ACCOUNT
+                ====================================== */
 
                 const userCredential =
                     await createUserWithEmailAndPassword(
@@ -449,12 +502,44 @@ if (registerForm) {
                 const userId =
                     firebaseUser.uid;
 
-                const referralCode =
+
+                /* =====================================
+                   GENERATE NEW USER REFERRAL CODE
+                ====================================== */
+
+                const newReferralCode =
                     generateReferralCode();
+
+
+                /* =====================================
+                   CALCULATE STARTING BALANCE
+                ====================================== */
+
+                let startingBalance = 0;
+
+
+                /*
+                   ONLY a customer who registers
+                   using a valid referral code receives
+                   the ₦1,000 welcome bonus.
+                */
+
+                if (referrerUser) {
+
+                    startingBalance =
+                        1000;
+
+                }
+
+
+                /* =====================================
+                   CREATE USER DATA
+                ====================================== */
 
                 const userData = {
 
-                    uid: userId,
+                    uid:
+                        userId,
 
                     fullname:
                         fullnameValue,
@@ -469,13 +554,13 @@ if (registerForm) {
                         referralValue,
 
                     referralCode:
-                        referralCode,
+                        newReferralCode,
 
                     walletBalance:
-                        1000,
+                        startingBalance,
 
                     totalEarnings:
-                        1000,
+                        startingBalance,
 
                     totalReferrals:
                         0,
@@ -491,6 +576,11 @@ if (registerForm) {
 
                 };
 
+
+                /* =====================================
+                   CREATE USER DOCUMENT
+                ====================================== */
+
                 await setDoc(
                     doc(
                         db,
@@ -499,6 +589,11 @@ if (registerForm) {
                     ),
                     userData
                 );
+
+
+                /* =====================================
+                   GIVE REFERRER ₦500
+                ====================================== */
 
                 if (referrerUser) {
 
@@ -526,14 +621,46 @@ if (registerForm) {
                         }
                     );
 
+
+                    console.log(
+                        "Referral bonuses processed:",
+                        {
+                            referee:
+                                userId,
+
+                            referrer:
+                                referrerId,
+
+                            refereeBonus:
+                                1000,
+
+                            referrerBonus:
+                                500
+                        }
+                    );
+
                 }
+
+
+                /* =====================================
+                   SUCCESS
+                ====================================== */
 
                 registerBtn.textContent =
                     "Account Created";
 
 
-                successMessage.textContent =
-                    "Account created successfully! You can now login.";
+                if (referrerUser) {
+
+                    successMessage.textContent =
+                        "Account created! ₦1,000 welcome bonus added to your wallet.";
+
+                } else {
+
+                    successMessage.textContent =
+                        "Account created successfully!";
+
+                }
 
 
                 successMessage.classList.add(
@@ -542,6 +669,11 @@ if (registerForm) {
 
 
                 registerForm.reset();
+
+
+                /* =====================================
+                   REDIRECT
+                ====================================== */
 
                 setTimeout(
                     function () {
@@ -556,11 +688,11 @@ if (registerForm) {
 
             } catch (error) {
 
-
                 console.error(
                     "Firebase registration error:",
                     error
                 );
+
 
                 if (
                     error.code ===
@@ -593,12 +725,18 @@ if (registerForm) {
 
                     showError(
                         "passwordError",
-                        "Password must contain at least 6 characters."
+                        "Password must contain at least 8 characters."
                     );
 
                 }
 
                 else {
+
+                    console.error(
+                        "Full registration error:",
+                        error
+                    );
+
 
                     alert(
                         "Registration failed. Please check your internet connection and try again."
@@ -610,7 +748,6 @@ if (registerForm) {
                 registerBtn.disabled =
                     false;
 
-
                 registerBtn.textContent =
                     "Create Account";
 
@@ -620,6 +757,11 @@ if (registerForm) {
     );
 
 }
+
+
+/* =====================================================
+   CLEAR ERROR WHILE TYPING
+===================================================== */
 
 const formInputs =
     document.querySelectorAll(
@@ -657,6 +799,11 @@ formInputs.forEach(
 
     }
 );
+
+
+/* =====================================================
+   CONSOLE
+===================================================== */
 
 console.log(
     "KashPoint Firebase registration loaded successfully."

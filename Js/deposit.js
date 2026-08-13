@@ -544,7 +544,7 @@ if (paymentMethod) {
 
                     <p>
                         Transfer your money to the
-                        KashPoint account provided by the
+                        Account provided by the
                         administrator.
                     </p>
 

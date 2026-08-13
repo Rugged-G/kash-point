@@ -221,40 +221,40 @@ body {
 
 
 .wallet-actions button {
-
     flex: 1;
-
     height: 44px;
-
     border-radius: 9px;
-
     cursor: pointer;
-
     font-size: 12px;
-
     font-weight: 700;
-
 }
 
 
 .deposit-btn {
     border: none;
+    display: flex;
     text-decoration: none;
-    background: white;
-    color: var(--primary);
+    align-items: center;
+    justify-content: center;
 }
 
+.deposit-btn a {
+    text-decoration: none;
+    color: inherit;
+}
 
 .withdraw-btn {
-
-    border: 1px solid #374151;
-
-    background: transparent;
-
-    color: white;
-
+    border: none;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
+.withdraw-btn a {
+    text-decoration: none;
+    color: inherit;
+}
 
 .stats-grid {
 
