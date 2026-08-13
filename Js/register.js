@@ -1,44 +1,83 @@
-/* =====================================================
-   KASHPOINT - REGISTER JAVASCRIPT
-===================================================== */
+import {
+    auth,
+    db
+} from "./firebase.js";
 
 
-/* =====================================================
-   GET FORM ELEMENTS
-===================================================== */
-
-const registerForm = document.getElementById("registerForm");
-
-const fullname = document.getElementById("fullname");
-const email = document.getElementById("email");
-const phone = document.getElementById("phone");
-
-const password = document.getElementById("password");
-const confirmPassword = document.getElementById("confirmPassword");
-
-const terms = document.getElementById("terms");
-
-const registerBtn = document.getElementById("registerBtn");
-
-const successMessage = document.getElementById("successMessage");
+import {
+    createUserWithEmailAndPassword
+} from "https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js";
 
 
-/* =====================================================
-   PASSWORD TOGGLE
-===================================================== */
+import {
+    collection,
+    query,
+    where,
+    getDocs,
+    doc,
+    setDoc,
+    updateDoc,
+    increment,
+    serverTimestamp
+} from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
+
+const registerForm =
+    document.getElementById("registerForm");
+
+
+const fullname =
+    document.getElementById("fullname");
+
+
+const email =
+    document.getElementById("email");
+
+
+const phone =
+    document.getElementById("phone");
+
+
+const password =
+    document.getElementById("password");
+
+
+const confirmPassword =
+    document.getElementById("confirmPassword");
+
+
+const terms =
+    document.getElementById("terms");
+
+
+const registerBtn =
+    document.getElementById("registerBtn");
+
+
+const successMessage =
+    document.getElementById("successMessage");
+
+
+const referralInput =
+    document.getElementById("referral");
 
 const passwordToggle =
     document.getElementById("passwordToggle");
 
+
 const confirmPasswordToggle =
-    document.getElementById("confirmPasswordToggle");
+    document.getElementById(
+        "confirmPasswordToggle"
+    );
 
 
 function togglePassword(input, button) {
 
     if (!input || !button) {
+
         return;
+
     }
+
 
     if (input.type === "password") {
 
@@ -51,20 +90,25 @@ function togglePassword(input, button) {
         input.type = "password";
 
         button.textContent = "Show";
+
     }
+
 }
 
 
 if (passwordToggle) {
 
-    passwordToggle.addEventListener("click", function () {
+    passwordToggle.addEventListener(
+        "click",
+        function () {
 
-        togglePassword(
-            password,
-            passwordToggle
-        );
+            togglePassword(
+                password,
+                passwordToggle
+            );
 
-    });
+        }
+    );
 
 }
 
@@ -85,106 +129,160 @@ if (confirmPasswordToggle) {
 
 }
 
-
-/* =====================================================
-   ERROR HELPERS
-===================================================== */
-
-function showError(elementId, message) {
+function showError(
+    elementId,
+    message
+) {
 
     const errorElement =
-        document.getElementById(elementId);
+        document.getElementById(
+            elementId
+        );
+
 
     if (errorElement) {
 
-        errorElement.textContent = message;
+        errorElement.textContent =
+            message;
 
     }
+
 }
 
 
 function clearErrors() {
 
     const errors =
-        document.querySelectorAll(".error-message");
+        document.querySelectorAll(
+            ".error-message"
+        );
 
-    errors.forEach(function (error) {
 
-        error.textContent = "";
+    errors.forEach(
+        function (error) {
 
-    });
+            error.textContent = "";
+
+        }
+    );
+
 }
 
-
-/* =====================================================
-   EMAIL VALIDATION
-===================================================== */
-
-function isValidEmail(emailValue) {
+function isValidEmail(
+    emailValue
+) {
 
     const emailPattern =
         /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-    return emailPattern.test(emailValue);
+
+    return emailPattern.test(
+        emailValue
+    );
+
 }
 
-
-/* =====================================================
-   PHONE VALIDATION
-===================================================== */
-
-function isValidPhone(phoneValue) {
+function isValidPhone(
+    phoneValue
+) {
 
     const phonePattern =
         /^[0-9+\-\s]{10,15}$/;
 
-    return phonePattern.test(phoneValue);
+
+    return phonePattern.test(
+        phoneValue
+    );
+
 }
 
+function generateReferralCode() {
 
-/* =====================================================
-   FORM SUBMISSION
-===================================================== */
+    return "KP" +
+
+        Math.random()
+            .toString(36)
+            .substring(2, 8)
+            .toUpperCase();
+
+}
+
+function getReferralFromURL() {
+
+    const params =
+        new URLSearchParams(
+            window.location.search
+        );
+
+
+    return (
+        params.get("ref") || ""
+    )
+        .trim()
+        .toUpperCase();
+
+}
+
+const urlReferral =
+    getReferralFromURL();
+
+
+if (
+    referralInput &&
+    urlReferral
+) {
+
+    referralInput.value =
+        urlReferral;
+
+}
 
 if (registerForm) {
 
     registerForm.addEventListener(
         "submit",
-        function (event) {
+        async function (event) {
 
             event.preventDefault();
 
+
             clearErrors();
-
-
-            /* -----------------------------
-               GET FORM VALUES
-            ----------------------------- */
 
             const fullnameValue =
                 fullname.value.trim();
 
+
             const emailValue =
-                email.value.trim().toLowerCase();
+                email.value
+                    .trim()
+                    .toLowerCase();
+
 
             const phoneValue =
                 phone.value.trim();
 
+
             const passwordValue =
                 password.value;
+
 
             const confirmPasswordValue =
                 confirmPassword.value;
 
 
+            const referralValue =
+                referralInput
+                    ? referralInput.value
+                        .trim()
+                        .toUpperCase()
+                    : "";
+
+
             let valid = true;
 
-
-            /* -----------------------------
-               FULL NAME
-            ----------------------------- */
-
-            if (fullnameValue.length < 3) {
+            if (
+                fullnameValue.length < 3
+            ) {
 
                 showError(
                     "fullnameError",
@@ -192,14 +290,14 @@ if (registerForm) {
                 );
 
                 valid = false;
+
             }
 
-
-            /* -----------------------------
-               EMAIL
-            ----------------------------- */
-
-            if (!isValidEmail(emailValue)) {
+            if (
+                !isValidEmail(
+                    emailValue
+                )
+            ) {
 
                 showError(
                     "emailError",
@@ -207,14 +305,14 @@ if (registerForm) {
                 );
 
                 valid = false;
+
             }
 
-
-            /* -----------------------------
-               PHONE
-            ----------------------------- */
-
-            if (!isValidPhone(phoneValue)) {
+            if (
+                !isValidPhone(
+                    phoneValue
+                )
+            ) {
 
                 showError(
                     "phoneError",
@@ -222,14 +320,12 @@ if (registerForm) {
                 );
 
                 valid = false;
+
             }
 
-
-            /* -----------------------------
-               PASSWORD
-            ----------------------------- */
-
-            if (passwordValue.length < 8) {
+            if (
+                passwordValue.length < 8
+            ) {
 
                 showError(
                     "passwordError",
@@ -237,15 +333,12 @@ if (registerForm) {
                 );
 
                 valid = false;
+
             }
 
-
-            /* -----------------------------
-               CONFIRM PASSWORD
-            ----------------------------- */
-
             if (
-                confirmPasswordValue !== passwordValue
+                confirmPasswordValue !==
+                passwordValue
             ) {
 
                 showError(
@@ -254,14 +347,12 @@ if (registerForm) {
                 );
 
                 valid = false;
+
             }
 
-
-            /* -----------------------------
-               TERMS
-            ----------------------------- */
-
-            if (!terms.checked) {
+            if (
+                !terms.checked
+            ) {
 
                 showError(
                     "termsError",
@@ -269,118 +360,261 @@ if (registerForm) {
                 );
 
                 valid = false;
+
             }
-
-
-            /* -----------------------------
-               STOP IF INVALID
-            ----------------------------- */
 
             if (!valid) {
 
                 return;
+
             }
 
-
-            /* =================================================
-               CHECK IF EMAIL ALREADY EXISTS
-            ================================================= */
-
-            const existingUser =
-                localStorage.getItem("kashpointUser");
+            registerBtn.disabled =
+                true;
 
 
-            if (existingUser) {
-
-                const user =
-                    JSON.parse(existingUser);
+            registerBtn.textContent =
+                "Creating account...";
 
 
-                if (user.email === emailValue) {
+            try {
+
+                let referrerUser = null;
+
+
+                if (referralValue) {
+
+                    const referralQuery =
+                        query(
+                            collection(
+                                db,
+                                "users"
+                            ),
+                            where(
+                                "referralCode",
+                                "==",
+                                referralValue
+                            )
+                        );
+
+
+                    const referralSnapshot =
+                        await getDocs(
+                            referralQuery
+                        );
+
+
+                    if (
+                        !referralSnapshot.empty
+                    ) {
+
+                        referrerUser =
+                            referralSnapshot
+                                .docs[0];
+
+                    } else {
+
+                        showError(
+                            "referralError",
+                            "Referral code does not exist."
+                        );
+
+
+                        registerBtn.disabled =
+                            false;
+
+
+                        registerBtn.textContent =
+                            "Create Account";
+
+
+                        return;
+
+                    }
+
+                }
+
+                const userCredential =
+                    await createUserWithEmailAndPassword(
+                        auth,
+                        emailValue,
+                        passwordValue
+                    );
+
+
+                const firebaseUser =
+                    userCredential.user;
+
+
+                const userId =
+                    firebaseUser.uid;
+
+                const referralCode =
+                    generateReferralCode();
+
+                const userData = {
+
+                    uid: userId,
+
+                    fullname:
+                        fullnameValue,
+
+                    email:
+                        emailValue,
+
+                    phone:
+                        phoneValue,
+
+                    referral:
+                        referralValue,
+
+                    referralCode:
+                        referralCode,
+
+                    walletBalance:
+                        1000,
+
+                    totalEarnings:
+                        1000,
+
+                    totalReferrals:
+                        0,
+
+                    tasksCompleted:
+                        0,
+
+                    rewardPoints:
+                        0,
+
+                    createdAt:
+                        serverTimestamp()
+
+                };
+
+                await setDoc(
+                    doc(
+                        db,
+                        "users",
+                        userId
+                    ),
+                    userData
+                );
+
+                if (referrerUser) {
+
+                    const referrerId =
+                        referrerUser.id;
+
+
+                    await updateDoc(
+                        doc(
+                            db,
+                            "users",
+                            referrerId
+                        ),
+                        {
+
+                            walletBalance:
+                                increment(500),
+
+                            totalEarnings:
+                                increment(500),
+
+                            totalReferrals:
+                                increment(1)
+
+                        }
+                    );
+
+                }
+
+                registerBtn.textContent =
+                    "Account Created";
+
+
+                successMessage.textContent =
+                    "Account created successfully! You can now login.";
+
+
+                successMessage.classList.add(
+                    "show"
+                );
+
+
+                registerForm.reset();
+
+                setTimeout(
+                    function () {
+
+                        window.location.href =
+                            "login.html";
+
+                    },
+                    1800
+                );
+
+
+            } catch (error) {
+
+
+                console.error(
+                    "Firebase registration error:",
+                    error
+                );
+
+                if (
+                    error.code ===
+                    "auth/email-already-in-use"
+                ) {
 
                     showError(
                         "emailError",
                         "An account with this email already exists."
                     );
 
-                    return;
                 }
+
+                else if (
+                    error.code ===
+                    "auth/invalid-email"
+                ) {
+
+                    showError(
+                        "emailError",
+                        "Please enter a valid email address."
+                    );
+
+                }
+
+                else if (
+                    error.code ===
+                    "auth/weak-password"
+                ) {
+
+                    showError(
+                        "passwordError",
+                        "Password must contain at least 6 characters."
+                    );
+
+                }
+
+                else {
+
+                    alert(
+                        "Registration failed. Please check your internet connection and try again."
+                    );
+
+                }
+
+
+                registerBtn.disabled =
+                    false;
+
+
+                registerBtn.textContent =
+                    "Create Account";
+
             }
-
-
-            const referralCode = 
-                "KP" +
-                Math.random()
-                    .toString(36)
-                    .substring(2, 8)
-                    .toUpperCase();
-
-
-            const userData = {
-
-                fullname: fullnameValue,
-
-                email: emailValue,
-
-                phone: phoneValue,
-
-                password: passwordValue,
-
-                referral: document.getElementById("referral")
-                    ? document.getElementById("referral").value.trim()
-                    : "",
-
-                referralCode: referralCode,
-
-                walletBalance: 1000,
-
-                totalEarnings: 1000,
-
-                totalReferrals: 0,
-
-                tasksCompleted: 0,
-
-                rewardPoints: 0,
-
-                createdAt: new Date().toISOString()
-
-            };
-
-
-            /* =================================================
-               SAVE USER TO LOCAL STORAGE
-            ================================================= */
-
-            localStorage.setItem(
-                "kashpointUser",
-                JSON.stringify(userData)
-            );
-
-
-            /* =================================================
-               SUCCESS
-            ================================================= */
-
-            registerBtn.disabled = true;
-
-            registerBtn.textContent =
-                "Account Created";
-
-
-            successMessage.textContent =
-                "Account created successfully! You can now login.";
-
-            successMessage.classList.add("show");
-
-
-            registerForm.reset();
-
-
-            setTimeout(function () {
-
-                window.location.href = "login.html";
-
-            }, 1800);
 
         }
     );
@@ -393,28 +627,37 @@ const formInputs =
     );
 
 
-formInputs.forEach(function (input) {
+formInputs.forEach(
+    function (input) {
 
-    input.addEventListener("input", function () {
+        input.addEventListener(
+            "input",
+            function () {
 
-        const errorId =
-            input.id + "Error";
-
-        const errorElement =
-            document.getElementById(errorId);
+                const errorId =
+                    input.id +
+                    "Error";
 
 
-        if (errorElement) {
+                const errorElement =
+                    document.getElementById(
+                        errorId
+                    );
 
-            errorElement.textContent = "";
 
-        }
+                if (errorElement) {
 
-    });
+                    errorElement.textContent =
+                        "";
 
-});
+                }
 
+            }
+        );
+
+    }
+);
 
 console.log(
-    "KashPoint registration page loaded successfully."
+    "KashPoint Firebase registration loaded successfully."
 );

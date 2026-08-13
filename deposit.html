@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>KashPoint - Deposit</title>
+
+    <link
+        rel="stylesheet"
+        href="css/deposit.css"
+    >
+
+</head>
+
+
+<body>
+
+
+    <!-- =====================================================
+         HEADER
+    ====================================================== -->
+
+    <header class="deposit-header">
+
+        <div class="logo">
+            KashPoint
+        </div>
+
+        <a
+            href="dashboard.html"
+            class="back-btn"
+        >
+            ← Dashboard
+        </a>
+
+    </header>
+
+
+
+    <!-- =====================================================
+         MAIN
+    ====================================================== -->
+
+    <main class="deposit-container">
+
+
+        <!-- =================================================
+             PAGE TITLE
+        ================================================== -->
+
+        <section class="page-heading">
+
+            <h1>
+                Deposit Funds
+            </h1>
+
+            <p>
+                Add money to your KashPoint wallet.
+            </p>
+
+        </section>
+
+
+
+        <!-- =================================================
+             CURRENT BALANCE
+        ================================================== -->
+
+        <section class="balance-card">
+
+            <span>
+                Current Balance
+            </span>
+
+            <h2 id="currentBalance">
+                ₦0.00
+            </h2>
+
+        </section>
+
+
+
+        <!-- =================================================
+             DEPOSIT FORM
+        ================================================== -->
+
+        <section class="deposit-card">
+
+            <form id="depositForm">
+
+
+                <!-- ==============================
+                     AMOUNT
+                =============================== -->
+
+                <div class="form-group">
+
+                    <label for="depositAmount">
+                        Deposit Amount
+                    </label>
+
+                    <input
+                        type="number"
+                        id="depositAmount"
+                        placeholder="Enter amount"
+                        min="100"
+                        required
+                    >
+
+                    <small
+                        class="error-message"
+                        id="amountError"
+                    ></small>
+
+                </div>
+
+
+
+                <!-- ==============================
+                     PAYMENT METHOD
+                =============================== -->
+
+                <div class="form-group">
+
+                    <label for="paymentMethod">
+                        Payment Method
+                    </label>
+
+                    <select
+                        id="paymentMethod"
+                        required
+                    >
+
+                        <option value="">
+                            Select payment method
+                        </option>
+
+                        <option value="bank">
+                            Bank Transfer
+                        </option>
+
+                        <option value="ussd">
+                            USSD
+                        </option>
+
+                    </select>
+
+                    <small
+                        class="error-message"
+                        id="methodError"
+                    ></small>
+
+                </div>
+
+
+
+                <!-- =================================================
+                     PAYMENT INSTRUCTIONS
+                ================================================== -->
+
+                <div
+                    class="payment-instructions"
+                    id="paymentInstructions"
+                >
+
+                    <h3>
+                        Payment Instructions
+                    </h3>
+
+                    <p>
+                        Select a payment method above
+                        to see the payment instructions.
+                    </p>
+
+                </div>
+
+
+
+                <!-- ==============================
+                     TRANSACTION REFERENCE
+                =============================== -->
+
+                <div class="form-group">
+
+                    <label for="transactionReference">
+                        Transaction Reference
+                    </label>
+
+                    <input
+                        type="text"
+                        id="transactionReference"
+                        placeholder="Enter transaction reference"
+                        required
+                    >
+
+                    <small
+                        class="error-message"
+                        id="referenceError"
+                    ></small>
+
+                </div>
+
+
+
+                <!-- ==============================
+                     SUBMIT BUTTON
+                =============================== -->
+
+                <button
+                    type="submit"
+                    id="depositBtn"
+                >
+                    Submit Deposit
+                </button>
+
+
+            </form>
+
+
+
+            <!-- =================================================
+                 SUCCESS MESSAGE
+            ================================================== -->
+
+            <div
+                class="success-message"
+                id="successMessage"
+            ></div>
+
+        </section>
+
+
+
+        <!-- =================================================
+             DEPOSIT HISTORY
+        ================================================== -->
+
+        <section class="history-section">
+
+            <div class="history-heading">
+
+                <h2>
+                    Deposit History
+                </h2>
+
+            </div>
+
+
+            <div
+                id="depositHistory"
+                class="deposit-history"
+            >
+
+                <p class="empty-history">
+                    No deposits yet.
+                </p>
+
+            </div>
+
+        </section>
+
+
+    </main>
+
+    <script type="module"src="Js/deposit.js"></script>
+
+</body>
+
+</html>

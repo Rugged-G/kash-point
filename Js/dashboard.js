@@ -1,63 +1,29 @@
 /* =====================================================
    KASHPOINT - DASHBOARD JAVASCRIPT
+   FIREBASE VERSION
 ===================================================== */
 
 
 /* =====================================================
-   CHECK LOGIN
+   FIREBASE IMPORTS
 ===================================================== */
 
-const loggedIn =
-    localStorage.getItem("kashpointLoggedIn");
+import {
+    auth,
+    db
+} from "./firebase.js";
 
 
-if (loggedIn !== "true") {
-
-    window.location.href = "login.html";
-
-}
-
-
-/* =====================================================
-   GET SAVED USER
-===================================================== */
-
-const savedUser =
-    localStorage.getItem("kashpointUser");
+import {
+    onAuthStateChanged,
+    signOut
+} from "https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js";
 
 
-if (!savedUser) {
-
-    localStorage.removeItem("kashpointLoggedIn");
-
-    window.location.href = "login.html";
-
-}
-
-
-/* =====================================================
-   CONVERT USER DATA
-===================================================== */
-
-let user;
-
-try {
-
-    user = JSON.parse(savedUser);
-
-} catch (error) {
-
-    console.error(
-        "Unable to read user information."
-    );
-
-    localStorage.removeItem("kashpointUser");
-
-    localStorage.removeItem("kashpointLoggedIn");
-
-    window.location.href = "login.html";
-
-}
+import {
+    doc,
+    getDoc
+} from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
 
 
 /* =====================================================
@@ -67,104 +33,45 @@ try {
 const userName =
     document.getElementById("userName");
 
+
 const userAvatar =
     document.getElementById("userAvatar");
+
 
 const walletBalance =
     document.getElementById("walletBalance");
 
+
 const earnings =
     document.getElementById("earnings");
+
 
 const referrals =
     document.getElementById("referrals");
 
+
 const tasksCompleted =
     document.getElementById("tasksCompleted");
+
 
 const rewardPoints =
     document.getElementById("rewardPoints");
 
+
 const referralCode =
     document.getElementById("referralCode");
+
 
 const copyReferral =
     document.getElementById("copyReferral");
 
+
 const shareBtn =
     document.getElementById("shareBtn");
 
+
 const logoutBtn =
     document.getElementById("logoutBtn");
-
-
-/* =====================================================
-   MAKE SURE NUMERIC VALUES EXIST
-===================================================== */
-
-if (typeof user.walletBalance !== "number") {
-
-    user.walletBalance = 1000;
-
-}
-
-
-if (typeof user.totalEarnings !== "number") {
-
-    user.totalEarnings = 1000;
-
-}
-
-
-if (typeof user.totalReferrals !== "number") {
-
-    user.totalReferrals = 0;
-
-}
-
-
-if (typeof user.tasksCompleted !== "number") {
-
-    user.tasksCompleted = 0;
-
-}
-
-
-if (typeof user.rewardPoints !== "number") {
-
-    user.rewardPoints = 0;
-
-}
-
-
-/* =====================================================
-   GENERATE REFERRAL CODE IF MISSING
-===================================================== */
-
-if (!user.referralCode) {
-
-    user.referralCode =
-        "KP" +
-        Math.random()
-            .toString(36)
-            .substring(2, 8)
-            .toUpperCase();
-
-}
-
-
-/* =====================================================
-   SAVE UPDATED USER
-===================================================== */
-
-function saveUser() {
-
-    localStorage.setItem(
-        "kashpointUser",
-        JSON.stringify(user)
-    );
-
-}
 
 
 /* =====================================================
@@ -174,7 +81,7 @@ function saveUser() {
 function formatMoney(amount) {
 
     return "₦" +
-        Number(amount).toLocaleString(
+        Number(amount || 0).toLocaleString(
             "en-NG",
             {
                 minimumFractionDigits: 2,
@@ -186,107 +93,231 @@ function formatMoney(amount) {
 
 
 /* =====================================================
-   DISPLAY USER INFORMATION
+   DISPLAY USER DATA
 ===================================================== */
 
-if (userName) {
+function displayUserData(user) {
 
-    userName.textContent =
-        user.fullname || "User";
+    /* =========================================
+       NAME
+    ========================================== */
 
-}
+    if (userName) {
+
+        userName.textContent =
+            user.fullname || "User";
+
+    }
 
 
-if (userAvatar) {
+    /* =========================================
+       AVATAR
+    ========================================== */
 
-    const firstLetter =
-        (user.fullname || "U")
-            .charAt(0)
-            .toUpperCase();
+    if (userAvatar) {
 
-    userAvatar.textContent =
-        firstLetter;
+        const firstLetter =
+            (user.fullname || "U")
+                .charAt(0)
+                .toUpperCase();
+
+
+        userAvatar.textContent =
+            firstLetter;
+
+    }
+
+
+    /* =========================================
+       WALLET BALANCE
+    ========================================== */
+
+    if (walletBalance) {
+
+        walletBalance.textContent =
+            formatMoney(
+                user.walletBalance || 1000
+            );
+
+    }
+
+
+    /* =========================================
+       TOTAL EARNINGS
+    ========================================== */
+
+    if (earnings) {
+
+        earnings.textContent =
+            formatMoney(
+                user.totalEarnings
+            );
+
+    }
+
+
+    /* =========================================
+       TOTAL REFERRALS
+    ========================================== */
+
+    if (referrals) {
+
+        referrals.textContent =
+            user.totalReferrals || 0;
+
+    }
+
+
+    /* =========================================
+       TASKS COMPLETED
+    ========================================== */
+
+    if (tasksCompleted) {
+
+        tasksCompleted.textContent =
+            user.tasksCompleted || 0;
+
+    }
+
+
+    /* =========================================
+       REWARD POINTS
+    ========================================== */
+
+    if (rewardPoints) {
+
+        rewardPoints.textContent =
+            user.rewardPoints || 0;
+
+    }
+
+
+    /* =========================================
+       REFERRAL CODE
+    ========================================== */
+
+    if (referralCode) {
+
+        referralCode.textContent =
+            user.referralCode || "N/A";
+
+    }
 
 }
 
 
 /* =====================================================
-   DISPLAY WALLET
+   CHECK FIREBASE LOGIN
 ===================================================== */
 
-if (walletBalance) {
+onAuthStateChanged(
+    auth,
+    async function (firebaseUser) {
 
-    walletBalance.textContent =
-        formatMoney(user.walletBalance);
+        /* =============================================
+           USER IS NOT LOGGED IN
+        ============================================== */
 
-}
+        if (!firebaseUser) {
 
+            window.location.href =
+                "login.html";
 
-/* =====================================================
-   DISPLAY EARNINGS
-===================================================== */
+            return;
 
-if (earnings) {
-
-    earnings.textContent =
-        formatMoney(user.totalEarnings);
-
-}
+        }
 
 
-/* =====================================================
-   DISPLAY REFERRALS
-===================================================== */
-
-if (referrals) {
-
-    referrals.textContent =
-        user.totalReferrals;
-
-}
+        console.log(
+            "Firebase user logged in:",
+            firebaseUser.uid
+        );
 
 
-/* =====================================================
-   DISPLAY TASKS
-===================================================== */
+        try {
 
-if (tasksCompleted) {
+            /* =========================================
+               GET USER DOCUMENT
+            ========================================== */
 
-    tasksCompleted.textContent =
-        user.tasksCompleted;
-
-}
-
-
-/* =====================================================
-   DISPLAY REWARD POINTS
-===================================================== */
-
-if (rewardPoints) {
-
-    rewardPoints.textContent =
-        user.rewardPoints;
-
-}
+            const userRef =
+                doc(
+                    db,
+                    "users",
+                    firebaseUser.uid
+                );
 
 
-/* =====================================================
-   DISPLAY REFERRAL CODE
-===================================================== */
-
-if (referralCode) {
-
-    referralCode.textContent =
-        user.referralCode;
-
-}
+            const userSnapshot =
+                await getDoc(
+                    userRef
+                );
 
 
-/* =====================================================
-   SAVE ANY UPDATES
-===================================================== */
+            /* =========================================
+               USER DOCUMENT DOES NOT EXIST
+            ========================================== */
 
-saveUser();
+            if (
+                !userSnapshot.exists()
+            ) {
+
+                console.error(
+                    "User document was not found in Firestore."
+                );
+
+
+                await signOut(auth);
+
+
+                window.location.href =
+                    "login.html";
+
+
+                return;
+
+            }
+
+
+            /* =========================================
+               GET USER DATA
+            ========================================== */
+
+            const user =
+                userSnapshot.data();
+
+
+            console.log(
+                "User data:",
+                user
+            );
+
+
+            /* =========================================
+               DISPLAY USER
+            ========================================== */
+
+            displayUserData(
+                user
+            );
+
+
+        } catch (error) {
+
+            console.error(
+                "Unable to load dashboard:",
+                error
+            );
+
+
+            alert(
+                "Unable to load your account information. Please try again."
+            );
+
+        }
+
+    }
+);
 
 
 /* =====================================================
@@ -299,27 +330,46 @@ if (copyReferral) {
         "click",
         async function () {
 
+            const code =
+                referralCode
+                    ? referralCode.textContent
+                    : "";
+
+
+            if (!code || code === "N/A") {
+
+                return;
+
+            }
+
+
             try {
 
                 await navigator.clipboard.writeText(
-                    user.referralCode
+                    code
                 );
+
 
                 copyReferral.textContent =
                     "Copied!";
 
-                setTimeout(function () {
 
-                    copyReferral.textContent =
-                        "Copy Code";
+                setTimeout(
+                    function () {
 
-                }, 1500);
+                        copyReferral.textContent =
+                            "Copy Code";
+
+                    },
+                    1500
+                );
+
 
             } catch (error) {
 
                 alert(
                     "Your referral code is: " +
-                    user.referralCode
+                    code
                 );
 
             }
@@ -340,10 +390,47 @@ if (shareBtn) {
         "click",
         async function () {
 
-            const shareText =
-                "Join me on KashPoint and get ₦1,000 welcome bonus! Use my referral code: " +
-                user.referralCode;
 
+            const code =
+                referralCode
+                    ? referralCode.textContent
+                    : "";
+
+
+            if (!code || code === "N/A") {
+
+                alert(
+                    "Your referral code is not available yet."
+                );
+
+                return;
+
+            }
+
+
+            /* =========================================
+               CREATE REGISTRATION LINK
+            ========================================== */
+
+            const registrationURL =
+                window.location.origin +
+                window.location.pathname
+                    .replace(
+                        "dashboard.html",
+                        "register.html"
+                    ) +
+                "?ref=" +
+                encodeURIComponent(code);
+
+
+            const shareText =
+                "Join me on KashPoint and get ₦1,000 welcome bonus! Use my referral link:\n\n" +
+                registrationURL;
+
+
+            /* =========================================
+               NATIVE SHARE
+            ========================================== */
 
             if (navigator.share) {
 
@@ -351,11 +438,14 @@ if (shareBtn) {
 
                     await navigator.share({
 
-                        title: "Join KashPoint",
+                        title:
+                            "Join KashPoint",
 
-                        text: shareText
+                        text:
+                            shareText
 
                     });
+
 
                 } catch (error) {
 
@@ -365,7 +455,14 @@ if (shareBtn) {
 
                 }
 
-            } else {
+            }
+
+
+            /* =========================================
+               FALLBACK
+            ========================================== */
+
+            else {
 
                 try {
 
@@ -373,19 +470,27 @@ if (shareBtn) {
                         shareText
                     );
 
+
                     shareBtn.textContent =
                         "Copied!";
 
-                    setTimeout(function () {
 
-                        shareBtn.textContent =
-                            "Share Code";
+                    setTimeout(
+                        function () {
 
-                    }, 1500);
+                            shareBtn.textContent =
+                                "Share Code";
+
+                        },
+                        1500
+                    );
+
 
                 } catch (error) {
 
-                    alert(shareText);
+                    alert(
+                        shareText
+                    );
 
                 }
 
@@ -405,7 +510,8 @@ if (logoutBtn) {
 
     logoutBtn.addEventListener(
         "click",
-        function () {
+        async function () {
+
 
             const confirmLogout =
                 confirm(
@@ -420,13 +526,30 @@ if (logoutBtn) {
             }
 
 
-            localStorage.removeItem(
-                "kashpointLoggedIn"
-            );
+            try {
+
+                await signOut(
+                    auth
+                );
 
 
-            window.location.href =
-                "login.html";
+                window.location.href =
+                    "login.html";
+
+
+            } catch (error) {
+
+                console.error(
+                    "Logout error:",
+                    error
+                );
+
+
+                alert(
+                    "Unable to logout. Please try again."
+                );
+
+            }
 
         }
     );
@@ -435,34 +558,9 @@ if (logoutBtn) {
 
 
 /* =====================================================
-   PREVENT BACK BUTTON AFTER LOGOUT
-===================================================== */
-
-window.addEventListener(
-    "pageshow",
-    function () {
-
-        const currentLogin =
-            localStorage.getItem(
-                "kashpointLoggedIn"
-            );
-
-
-        if (currentLogin !== "true") {
-
-            window.location.href =
-                "login.html";
-
-        }
-
-    }
-);
-
-
-/* =====================================================
    CONSOLE
 ===================================================== */
 
 console.log(
-    "KashPoint dashboard loaded successfully."
+    "KashPoint Firebase dashboard loaded successfully."
 );

@@ -238,13 +238,10 @@ body {
 
 
 .deposit-btn {
-
     border: none;
-
+    text-decoration: none;
     background: white;
-
     color: var(--primary);
-
 }
 
 

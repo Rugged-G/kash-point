@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Withdraw funds from your KashPoint wallet.">
+    <title>KashPoint - Withdrawal</title>
+    <link rel="stylesheet"href="css/withdrawal.css">
+</head>
+<body>
+    <header class="withdrawal-header">
+        
+        <div class="logo">
+            KashPoint
+        </div>
+
+
+        <!-- BACK TO DASHBOARD -->
+
+        <a
+            href="dashboard.html"
+            class="back-btn"
+        >
+
+            ← Dashboard
+
+        </a>
+
+
+    </header>
+
+
+
+    <!-- =====================================================
+         MAIN
+    ====================================================== -->
+
+    <main class="withdrawal-container">
+
+
+        <!-- =================================================
+             PAGE HEADING
+        ================================================== -->
+
+        <section class="page-heading">
+
+            <h1>
+                Withdraw Funds
+            </h1>
+
+            <p>
+                Withdraw money from your KashPoint wallet.
+            </p>
+
+        </section>
+
+
+
+        <!-- =================================================
+             AVAILABLE BALANCE
+        ================================================== -->
+
+        <section class="balance-card">
+
+            <span>
+                Available Balance
+            </span>
+
+
+            <h2 id="availableBalance">
+                ₦0.00
+            </h2>
+
+        </section>
+
+
+
+        <!-- =================================================
+             WITHDRAWAL FORM CARD
+        ================================================== -->
+
+        <section class="withdrawal-card">
+
+
+            <form id="withdrawalForm">
+
+
+                <!-- =========================================
+                     WITHDRAWAL AMOUNT
+                ========================================== -->
+
+                <div class="form-group">
+
+                    <label for="withdrawalAmount">
+                        Withdrawal Amount
+                    </label>
+
+
+                    <input
+                        type="number"
+                        id="withdrawalAmount"
+                        name="withdrawalAmount"
+                        placeholder="Enter amount"
+                        min="100"
+                        step="1"
+                        required
+                    >
+
+
+                    <small
+                        class="error-message"
+                        id="amountError"
+                    ></small>
+
+                </div>
+
+
+
+                <!-- =========================================
+                     BANK
+                ========================================== -->
+
+                <div class="form-group">
+
+                    <label for="bank">
+                        Bank
+                    </label>
+
+
+                    <select
+                        id="bank"
+                        name="bank"
+                        required
+                    >
+
+                        <option value="">
+                            Select your bank
+                        </option>
+
+
+                        <option value="access-bank">
+                            Access Bank
+                        </option>
+
+
+                        <option value="citibank">
+                            Citibank Nigeria
+                        </option>
+
+
+                        <option value="ecobank">
+                            Ecobank Nigeria
+                        </option>
+
+
+                        <option value="fcmb">
+                            First City Monument Bank
+                        </option>
+
+
+                        <option value="fidelity-bank">
+                            Fidelity Bank
+                        </option>
+
+
+                        <option value="first-bank">
+                            First Bank of Nigeria
+                        </option>
+
+
+                        <option value="globus-bank">
+                            Globus Bank
+                        </option>
+
+
+                        <option value="gtbank">
+                            Guaranty Trust Bank
+                        </option>
+
+
+                        <option value="heritage-bank">
+                            Heritage Bank
+                        </option>
+
+
+                        <option value="jaiz-bank">
+                            Jaiz Bank
+                        </option>
+
+
+                        <option value="keystone-bank">
+                            Keystone Bank
+                        </option>
+
+
+                        <option value="kuda">
+                            Kuda Bank
+                        </option>
+
+
+                        <option value="moniepoint">
+                            Moniepoint
+                        </option>
+
+
+                        <option value="opay">
+                            Opay
+                        </option>
+
+
+                        <option value="palmpay">
+                            PalmPay
+                        </option>
+
+
+                        <option value="polaris-bank">
+                            Polaris Bank
+                        </option>
+
+
+                        <option value="premium-trust">
+                            Premium Trust Bank
+                        </option>
+
+
+                        <option value="providus-bank">
+                            Providus Bank
+                        </option>
+
+
+                        <option value="stanbic-ibtc">
+                            Stanbic IBTC Bank
+                        </option>
+
+
+                        <option value="standard-chartered">
+                            Standard Chartered Bank
+                        </option>
+
+
+                        <option value="sterling-bank">
+                            Sterling Bank
+                        </option>
+
+
+                        <option value="titan-bank">
+                            Titan Trust Bank
+                        </option>
+
+
+                        <option value="uba">
+                            United Bank for Africa
+                        </option>
+
+
+                        <option value="union-bank">
+                            Union Bank
+                        </option>
+
+
+                        <option value="unity-bank">
+                            Unity Bank
+                        </option>
+
+
+                        <option value="wema-bank">
+                            Wema Bank
+                        </option>
+
+
+                        <option value="zenith-bank">
+                            Zenith Bank
+                        </option>
+
+                    </select>
+
+
+                    <small
+                        class="error-message"
+                        id="bankError"
+                    ></small>
+
+                </div>
+
+
+
+                <!-- =========================================
+                     ACCOUNT NUMBER
+                ========================================== -->
+
+                <div class="form-group">
+
+                    <label for="accountNumber">
+                        Account Number
+                    </label>
+
+
+                    <input
+                        type="text"
+                        id="accountNumber"
+                        name="accountNumber"
+                        placeholder="Enter 10-digit account number"
+                        inputmode="numeric"
+                        maxlength="10"
+                        required
+                    >
+
+
+                    <small
+                        class="error-message"
+                        id="accountNumberError"
+                    ></small>
+
+                </div>
+
+
+
+                <!-- =========================================
+                     ACCOUNT NAME
+                ========================================== -->
+
+                <div class="form-group">
+
+                    <label for="accountName">
+                        Account Name
+                    </label>
+
+
+                    <input
+                        type="text"
+                        id="accountName"
+                        name="accountName"
+                        placeholder="Enter account name"
+                        autocomplete="name"
+                        required
+                    >
+
+
+                    <small class="field-hint">
+
+                        Enter the name registered on the
+                        bank account.
+
+                    </small>
+
+                </div>
+
+
+
+                <!-- =========================================
+                     WITHDRAWAL NOTICE
+                ========================================== -->
+
+                <div class="withdrawal-notice">
+
+                    <strong>
+                        Important
+                    </strong>
+
+
+                    <p>
+
+                        Make sure your bank details are
+                        correct before submitting your
+                        withdrawal request.
+
+                    </p>
+
+
+                    <p>
+
+                        Your wallet will only be deducted
+                        after the withdrawal request has
+                        been approved.
+
+                    </p>
+
+                </div>
+
+
+
+                <!-- =========================================
+                     SUBMIT BUTTON
+                ========================================== -->
+
+                <button
+                    type="submit"
+                    id="withdrawBtn"
+                >
+
+                    Submit Withdrawal
+
+                </button>
+
+
+                <!-- =========================================
+                     SUCCESS MESSAGE
+                ========================================== -->
+
+                <div
+                    class="success-message"
+                    id="successMessage"
+                ></div>
+
+
+            </form>
+
+        </section>
+
+
+
+        <!-- =================================================
+             WITHDRAWAL HISTORY
+        ================================================== -->
+
+        <section class="history-section">
+
+
+            <div class="history-heading">
+
+                <h2>
+                    Withdrawal History
+                </h2>
+
+                <p>
+                    View your previous withdrawal requests.
+                </p>
+
+            </div>
+
+
+
+            <div
+                id="withdrawalHistory"
+                class="withdrawal-history"
+            >
+
+                <p class="empty-history">
+
+                    No withdrawals yet.
+
+                </p>
+
+            </div>
+
+
+        </section>
+
+
+    </main>
+
+
+
+    <!-- =====================================================
+         JAVASCRIPT
+    ====================================================== -->
+
+    <script
+        type="module"
+        src="Js/withdrawal.js"
+    ></script>
+
+
+</body>
+
+</html>

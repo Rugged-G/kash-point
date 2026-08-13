@@ -1,10 +1,57 @@
-const loginForm = document.getElementById("loginForm");
+/* =====================================================
+   KASHPOINT - LOGIN JAVASCRIPT
+   FIREBASE VERSION
+===================================================== */
 
-const email = document.getElementById("email");
 
-const password = document.getElementById("password");
+/* =====================================================
+   FIREBASE IMPORTS
+===================================================== */
 
-const loginBtn = document.getElementById("loginBtn");
+import {
+    auth,
+    db
+} from "./firebase.js";
+
+
+import {
+    signInWithEmailAndPassword
+} from "https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js";
+
+
+import {
+    doc,
+    getDoc
+} from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
+
+
+/* =====================================================
+   ADMIN UID
+===================================================== */
+
+const ADMIN_UID =
+    "JCgCx1vg8EM1BitWbrUH65CJvS02";
+
+
+/* =====================================================
+   GET FORM ELEMENTS
+===================================================== */
+
+const loginForm =
+    document.getElementById("loginForm");
+
+
+const email =
+    document.getElementById("email");
+
+
+const password =
+    document.getElementById("password");
+
+
+const loginBtn =
+    document.getElementById("loginBtn");
+
 
 const successMessage =
     document.getElementById("successMessage");
@@ -14,17 +61,24 @@ const passwordToggle =
     document.getElementById("passwordToggle");
 
 
+/* =====================================================
+   PASSWORD TOGGLE
+===================================================== */
+
 if (passwordToggle) {
 
     passwordToggle.addEventListener(
         "click",
         function () {
 
-            if (password.type === "password") {
+            if (
+                password.type === "password"
+            ) {
 
                 password.type = "text";
 
-                passwordToggle.textContent = "Hide";
+                passwordToggle.textContent =
+                    "Hide";
 
                 passwordToggle.setAttribute(
                     "aria-label",
@@ -35,7 +89,8 @@ if (passwordToggle) {
 
                 password.type = "password";
 
-                passwordToggle.textContent = "Show";
+                passwordToggle.textContent =
+                    "Show";
 
                 passwordToggle.setAttribute(
                     "aria-label",
@@ -50,66 +105,109 @@ if (passwordToggle) {
 }
 
 
+/* =====================================================
+   EMAIL VALIDATION
+===================================================== */
+
 function isValidEmail(emailValue) {
 
     const emailPattern =
         /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-    return emailPattern.test(emailValue);
+    return emailPattern.test(
+        emailValue
+    );
 
 }
 
 
-function showError(elementId, message) {
+/* =====================================================
+   SHOW ERROR
+===================================================== */
+
+function showError(
+    elementId,
+    message
+) {
 
     const errorElement =
-        document.getElementById(elementId);
+        document.getElementById(
+            elementId
+        );
 
     if (errorElement) {
 
-        errorElement.textContent = message;
+        errorElement.textContent =
+            message;
 
     }
 
 }
 
 
+/* =====================================================
+   CLEAR ERRORS
+===================================================== */
+
 function clearErrors() {
 
     const errors =
-        document.querySelectorAll(".error-message");
+        document.querySelectorAll(
+            ".error-message"
+        );
 
-    errors.forEach(function (error) {
+    errors.forEach(
+        function (error) {
 
-        error.textContent = "";
+            error.textContent = "";
 
-    });
+        }
+    );
 
 }
 
+
+/* =====================================================
+   LOGIN
+===================================================== */
 
 if (loginForm) {
 
     loginForm.addEventListener(
         "submit",
-        function (event) {
+        async function (event) {
 
             event.preventDefault();
 
             clearErrors();
 
 
+            /* =========================================
+               GET VALUES
+            ========================================== */
+
             const emailValue =
-                email.value.trim();
+                email.value
+                    .trim()
+                    .toLowerCase();
+
 
             const passwordValue =
                 password.value;
 
 
+            /* =========================================
+               VALIDATION
+            ========================================== */
+
             let valid = true;
 
 
-            if (!isValidEmail(emailValue)) {
+            if (
+                !isValidEmail(
+                    emailValue
+                )
+            ) {
 
                 showError(
                     "emailError",
@@ -121,20 +219,13 @@ if (loginForm) {
             }
 
 
-            if (passwordValue.length === 0) {
+            if (
+                passwordValue.length === 0
+            ) {
 
                 showError(
                     "passwordError",
                     "Please enter your password."
-                );
-
-                valid = false;
-
-            } else if (passwordValue.length < 8) {
-
-                showError(
-                    "passwordError",
-                    "Password must contain at least 8 characters."
                 );
 
                 valid = false;
@@ -149,85 +240,229 @@ if (loginForm) {
             }
 
 
-            loginBtn.disabled = true;
+            /* =========================================
+               DISABLE BUTTON
+            ========================================== */
+
+            loginBtn.disabled =
+                true;
 
             loginBtn.textContent =
                 "Logging in...";
 
 
-setTimeout(function () {
+            try {
 
-    const savedUser =
-        localStorage.getItem("kashpointUser");
+                /* =====================================
+                   FIREBASE LOGIN
+                ====================================== */
 
-    if (!savedUser) {
-
-        showError(
-            "emailError",
-            "No registered account was found."
-        );
-
-        loginBtn.disabled = false;
-        loginBtn.textContent = "Login";
-
-        return;
-    }
+                const userCredential =
+                    await signInWithEmailAndPassword(
+                        auth,
+                        emailValue,
+                        passwordValue
+                    );
 
 
-    const user =
-        JSON.parse(savedUser);
+                const firebaseUser =
+                    userCredential.user;
 
 
-    /* =============================
-       CHECK LOGIN DETAILS
-    ============================== */
-
-    if (
-        emailValue !== user.email ||
-        passwordValue !== user.password
-    ) {
-
-        showError(
-            "emailError",
-            "Incorrect email or password."
-        );
-
-        loginBtn.disabled = false;
-        loginBtn.textContent = "Login";
-
-        return;
-    }
+                console.log(
+                    "Firebase login successful:",
+                    firebaseUser.uid
+                );
 
 
-    /* =============================
-       SAVE LOGIN SESSION
-    ============================== */
+                /* =====================================
+                   CHECK USER DOCUMENT
+                ====================================== */
 
-    localStorage.setItem(
-        "kashpointLoggedIn",
-        "true"
-    );
-
-
-    /* =============================
-       REDIRECT TO DASHBOARD
-    ============================== */
-
-    successMessage.textContent =
-        "Login successful! Redirecting...";
-
-    successMessage.classList.add("show");
+                const userRef =
+                    doc(
+                        db,
+                        "users",
+                        firebaseUser.uid
+                    );
 
 
-    setTimeout(function () {
-
-        window.location.href =
-            "dashboard.html";
-
-    }, 800);
+                const userSnapshot =
+                    await getDoc(
+                        userRef
+                    );
 
 
-}, 1200);
+                if (
+                    !userSnapshot.exists()
+                ) {
+
+                    showError(
+                        "emailError",
+                        "Your account information could not be found."
+                    );
+
+
+                    loginBtn.disabled =
+                        false;
+
+                    loginBtn.textContent =
+                        "Login";
+
+                    return;
+
+                }
+
+
+                /* =====================================
+                   SAVE SESSION
+                ====================================== */
+
+                localStorage.setItem(
+                    "kashpointLoggedIn",
+                    "true"
+                );
+
+
+                localStorage.setItem(
+                    "kashpointUserId",
+                    firebaseUser.uid
+                );
+
+
+                /* =====================================
+                   ADMIN LOGIN
+                ====================================== */
+
+                if (
+                    firebaseUser.uid === ADMIN_UID
+                ) {
+
+                    successMessage.textContent =
+                        "Admin login successful! Redirecting...";
+
+                    successMessage.classList.add(
+                        "show"
+                    );
+
+
+                    setTimeout(
+                        function () {
+
+                            window.location.href =
+                                "admin.html";
+
+                        },
+                        800
+                    );
+
+
+                    return;
+
+                }
+
+
+                /* =====================================
+                   CUSTOMER LOGIN
+                ====================================== */
+
+                successMessage.textContent =
+                    "Login successful! Redirecting...";
+
+
+                successMessage.classList.add(
+                    "show"
+                );
+
+
+                setTimeout(
+                    function () {
+
+                        window.location.href =
+                            "dashboard.html";
+
+                    },
+                    800
+                );
+
+
+            } catch (error) {
+
+                console.error(
+                    "Firebase login error:",
+                    error
+                );
+
+
+                /* =====================================
+                   ERROR MESSAGES
+                ====================================== */
+
+                if (
+                    error.code ===
+                    "auth/invalid-credential"
+                ) {
+
+                    showError(
+                        "emailError",
+                        "Incorrect email or password."
+                    );
+
+                }
+
+                else if (
+                    error.code ===
+                    "auth/user-not-found"
+                ) {
+
+                    showError(
+                        "emailError",
+                        "No account was found with this email."
+                    );
+
+                }
+
+                else if (
+                    error.code ===
+                    "auth/wrong-password"
+                ) {
+
+                    showError(
+                        "passwordError",
+                        "Incorrect password."
+                    );
+
+                }
+
+                else if (
+                    error.code ===
+                    "auth/too-many-requests"
+                ) {
+
+                    showError(
+                        "emailError",
+                        "Too many login attempts. Please try again later."
+                    );
+
+                }
+
+                else {
+
+                    showError(
+                        "emailError",
+                        "Unable to login. Please check your Firebase connection."
+                    );
+
+                }
+
+
+                loginBtn.disabled =
+                    false;
+
+                loginBtn.textContent =
+                    "Login";
+
+            }
 
         }
     );
@@ -235,36 +470,56 @@ setTimeout(function () {
 }
 
 
+/* =====================================================
+   CLEAR ERRORS WHEN TYPING
+===================================================== */
+
 const formInputs =
     document.querySelectorAll(
         ".login-form input"
     );
 
 
-formInputs.forEach(function (input) {
+formInputs.forEach(
+    function (input) {
 
-    input.addEventListener("input", function () {
+        input.addEventListener(
+            "input",
+            function () {
 
-        const errorId =
-            input.id + "Error";
-
-        const errorElement =
-            document.getElementById(errorId);
+                const errorId =
+                    input.id +
+                    "Error";
 
 
-        if (errorElement) {
+                const errorElement =
+                    document.getElementById(
+                        errorId
+                    );
 
-            errorElement.textContent = "";
 
-        }
+                if (errorElement) {
 
-    });
+                    errorElement.textContent =
+                        "";
 
-});
+                }
 
+            }
+        );
+
+    }
+);
+
+
+/* =====================================================
+   FORGOT PASSWORD
+===================================================== */
 
 const forgotPassword =
-    document.getElementById("forgotPassword");
+    document.getElementById(
+        "forgotPassword"
+    );
 
 
 if (forgotPassword) {
@@ -276,7 +531,7 @@ if (forgotPassword) {
             event.preventDefault();
 
             alert(
-                "Password recovery will be available when the backend is connected."
+                "Password recovery will be added soon."
             );
 
         }
@@ -285,6 +540,10 @@ if (forgotPassword) {
 }
 
 
+/* =====================================================
+   CONSOLE
+===================================================== */
+
 console.log(
-    "KashPoint login page loaded successfully."
+    "KashPoint Firebase login loaded successfully."
 );

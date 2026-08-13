@@ -1,0 +1,768 @@
+/* =====================================================
+   KASHPOINT - WITHDRAWAL CSS
+===================================================== */
+
+
+/* =====================================================
+   GENERAL
+===================================================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+
+body {
+
+    font-family: Arial, sans-serif;
+
+    background: #f5f7fb;
+
+    color: #222;
+
+    min-height: 100vh;
+
+}
+
+
+/* =====================================================
+   HEADER
+===================================================== */
+
+.withdrawal-header {
+
+    width: 100%;
+
+    padding: 18px 7%;
+
+    background: #ffffff;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    border-bottom: 1px solid #e5e5e5;
+
+}
+
+
+.logo {
+
+    font-size: 24px;
+
+    font-weight: 700;
+
+    color: #111;
+
+}
+
+
+.back-btn {
+
+    text-decoration: none;
+
+    color: #333;
+
+    font-weight: 600;
+
+    transition: 0.2s ease;
+
+}
+
+
+.back-btn:hover {
+
+    color: #000;
+
+}
+
+
+/* =====================================================
+   MAIN CONTAINER
+===================================================== */
+
+.withdrawal-container {
+
+    width: 90%;
+
+    max-width: 900px;
+
+    margin: 40px auto;
+
+}
+
+
+/* =====================================================
+   PAGE HEADING
+===================================================== */
+
+.page-heading {
+
+    margin-bottom: 25px;
+
+}
+
+
+.page-heading h1 {
+
+    font-size: 32px;
+
+    margin-bottom: 8px;
+
+    color: #111;
+
+}
+
+
+.page-heading p {
+
+    color: #777;
+
+    font-size: 15px;
+
+    line-height: 1.6;
+
+}
+
+
+/* =====================================================
+   BALANCE CARD
+===================================================== */
+
+.balance-card {
+
+    background: #111;
+
+    color: #fff;
+
+    padding: 25px;
+
+    border-radius: 14px;
+
+    margin-bottom: 25px;
+
+    box-shadow:
+        0 8px 25px rgba(0, 0, 0, 0.08);
+
+}
+
+
+.balance-card span {
+
+    display: block;
+
+    font-size: 14px;
+
+    opacity: 0.75;
+
+}
+
+
+.balance-card h2 {
+
+    font-size: 32px;
+
+    margin-top: 8px;
+
+}
+
+
+/* =====================================================
+   WITHDRAWAL CARD
+===================================================== */
+
+.withdrawal-card {
+
+    background: #fff;
+
+    padding: 30px;
+
+    border-radius: 14px;
+
+    box-shadow:
+        0 5px 20px rgba(0, 0, 0, 0.05);
+
+}
+
+
+/* =====================================================
+   FORM GROUP
+===================================================== */
+
+.form-group {
+
+    margin-bottom: 20px;
+
+}
+
+
+.form-group label {
+
+    display: block;
+
+    margin-bottom: 8px;
+
+    font-weight: 600;
+
+    color: #222;
+
+}
+
+
+/* =====================================================
+   INPUTS & SELECT
+===================================================== */
+
+.form-group input,
+.form-group select {
+
+    width: 100%;
+
+    padding: 14px;
+
+    border: 1px solid #ddd;
+
+    border-radius: 8px;
+
+    font-size: 15px;
+
+    background: #fff;
+
+    color: #222;
+
+    outline: none;
+
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+
+}
+
+
+.form-group input:focus,
+.form-group select:focus {
+
+    border-color: #111;
+
+    box-shadow:
+        0 0 0 3px rgba(0, 0, 0, 0.05);
+
+}
+
+
+.form-group input::placeholder {
+
+    color: #aaa;
+
+}
+
+
+/* =====================================================
+   FIELD HINT
+===================================================== */
+
+.field-hint {
+
+    display: block;
+
+    margin-top: 6px;
+
+    color: #888;
+
+    font-size: 12px;
+
+    line-height: 1.5;
+
+}
+
+
+/* =====================================================
+   ERROR MESSAGE
+===================================================== */
+
+.error-message {
+
+    display: block;
+
+    color: #d62828;
+
+    font-size: 13px;
+
+    margin-top: 6px;
+
+    min-height: 0;
+
+}
+
+
+/* =====================================================
+   WITHDRAWAL NOTICE
+===================================================== */
+
+.withdrawal-notice {
+
+    background: #f5f5f5;
+
+    border-radius: 10px;
+
+    padding: 18px;
+
+    margin-top: 5px;
+
+    margin-bottom: 22px;
+
+}
+
+
+.withdrawal-notice strong {
+
+    display: block;
+
+    margin-bottom: 8px;
+
+    color: #222;
+
+    font-size: 15px;
+
+}
+
+
+.withdrawal-notice p {
+
+    color: #666;
+
+    font-size: 13px;
+
+    line-height: 1.6;
+
+    margin-bottom: 6px;
+
+}
+
+
+.withdrawal-notice p:last-child {
+
+    margin-bottom: 0;
+
+}
+
+
+/* =====================================================
+   WITHDRAW BUTTON
+===================================================== */
+
+#withdrawBtn {
+
+    width: 100%;
+
+    padding: 15px;
+
+    border: none;
+
+    border-radius: 8px;
+
+    background: #111;
+
+    color: #fff;
+
+    font-size: 16px;
+
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition:
+        opacity 0.2s ease,
+        transform 0.2s ease;
+
+}
+
+
+#withdrawBtn:hover {
+
+    opacity: 0.9;
+
+}
+
+
+#withdrawBtn:active {
+
+    transform: scale(0.99);
+
+}
+
+
+#withdrawBtn:disabled {
+
+    opacity: 0.6;
+
+    cursor: not-allowed;
+
+}
+
+
+/* =====================================================
+   SUCCESS MESSAGE
+===================================================== */
+
+.success-message {
+
+    margin-top: 20px;
+
+    padding: 15px;
+
+    border-radius: 8px;
+
+    background: #e8f7ee;
+
+    color: #18794e;
+
+    font-size: 14px;
+
+    line-height: 1.5;
+
+    display: none;
+
+}
+
+
+.success-message.show {
+
+    display: block;
+
+}
+
+
+/* =====================================================
+   HISTORY SECTION
+===================================================== */
+
+.history-section {
+
+    margin-top: 35px;
+
+}
+
+
+.history-heading {
+
+    margin-bottom: 15px;
+
+}
+
+
+.history-heading h2 {
+
+    font-size: 22px;
+
+    margin-bottom: 6px;
+
+}
+
+
+.history-heading p {
+
+    color: #777;
+
+    font-size: 14px;
+
+}
+
+
+/* =====================================================
+   WITHDRAWAL HISTORY
+===================================================== */
+
+.withdrawal-history {
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 12px;
+
+}
+
+
+/* =====================================================
+   WITHDRAWAL ITEM
+===================================================== */
+
+.withdrawal-item {
+
+    background: #fff;
+
+    padding: 18px;
+
+    border-radius: 10px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    gap: 20px;
+
+    box-shadow:
+        0 3px 12px rgba(0, 0, 0, 0.04);
+
+}
+
+
+.withdrawal-item h3 {
+
+    font-size: 17px;
+
+    margin-bottom: 5px;
+
+    color: #222;
+
+}
+
+
+.withdrawal-item p {
+
+    color: #777;
+
+    font-size: 13px;
+
+    line-height: 1.5;
+
+}
+
+
+/* =====================================================
+   WITHDRAWAL STATUS
+===================================================== */
+
+.withdrawal-status {
+
+    font-size: 13px;
+
+    font-weight: 600;
+
+    padding: 6px 10px;
+
+    border-radius: 20px;
+
+    background: #fff3cd;
+
+    color: #856404;
+
+    white-space: nowrap;
+
+}
+
+
+/* =====================================================
+   STATUS TYPES
+===================================================== */
+
+.withdrawal-status.approved {
+
+    background: #e8f7ee;
+
+    color: #18794e;
+
+}
+
+
+.withdrawal-status.rejected {
+
+    background: #fde8e8;
+
+    color: #c62828;
+
+}
+
+
+.withdrawal-status.pending {
+
+    background: #fff3cd;
+
+    color: #856404;
+
+}
+
+
+/* =====================================================
+   EMPTY HISTORY
+===================================================== */
+
+.empty-history {
+
+    background: #fff;
+
+    padding: 25px;
+
+    border-radius: 10px;
+
+    color: #777;
+
+    text-align: center;
+
+    box-shadow:
+        0 3px 12px rgba(0, 0, 0, 0.04);
+
+}
+
+
+/* =====================================================
+   LOADING
+===================================================== */
+
+.loading {
+
+    background: #fff;
+
+    padding: 25px;
+
+    border-radius: 10px;
+
+    color: #777;
+
+    text-align: center;
+
+}
+
+
+/* =====================================================
+   MOBILE
+===================================================== */
+
+@media (max-width: 600px) {
+
+
+    .withdrawal-header {
+
+        padding: 16px 5%;
+
+    }
+
+
+    .logo {
+
+        font-size: 21px;
+
+    }
+
+
+    .back-btn {
+
+        font-size: 14px;
+
+    }
+
+
+    .withdrawal-container {
+
+        width: 92%;
+
+        margin: 25px auto;
+
+    }
+
+
+    .page-heading h1 {
+
+        font-size: 27px;
+
+    }
+
+
+    .page-heading p {
+
+        font-size: 14px;
+
+    }
+
+
+    .balance-card {
+
+        padding: 22px;
+
+    }
+
+
+    .balance-card h2 {
+
+        font-size: 28px;
+
+    }
+
+
+    .withdrawal-card {
+
+        padding: 20px;
+
+    }
+
+
+    .form-group input,
+    .form-group select {
+
+        padding: 13px;
+
+    }
+
+
+    .withdrawal-item {
+
+        flex-direction: column;
+
+        align-items: flex-start;
+
+        gap: 12px;
+
+    }
+
+
+    .withdrawal-status {
+
+        align-self: flex-start;
+
+    }
+
+}
+
+
+/* =====================================================
+   SMALL MOBILE
+===================================================== */
+
+@media (max-width: 380px) {
+
+
+    .withdrawal-container {
+
+        width: 94%;
+
+    }
+
+
+    .withdrawal-card {
+
+        padding: 17px;
+
+    }
+
+
+    .page-heading h1 {
+
+        font-size: 24px;
+
+    }
+
+
+    .balance-card h2 {
+
+        font-size: 25px;
+
+    }
+
+}
