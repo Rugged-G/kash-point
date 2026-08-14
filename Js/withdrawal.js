@@ -758,11 +758,7 @@ if (withdrawalForm) {
                 return;
 
             }
-
-
-            /* =========================================
-               CHECK BANK
-            ========================================== */
+            
 
             if (!bankCode) {
 
@@ -775,10 +771,6 @@ if (withdrawalForm) {
 
             }
 
-
-            /* =========================================
-               CHECK ACCOUNT NUMBER
-            ========================================== */
 
             if (
                 accountNumberValue.length !== 10
@@ -794,10 +786,6 @@ if (withdrawalForm) {
             }
 
 
-            /* =========================================
-               CHECK ACCOUNT NAME
-            ========================================== */
-
             if (
                 accountNameValue.length < 2
             ) {
@@ -811,11 +799,6 @@ if (withdrawalForm) {
 
             }
 
-
-            /* =========================================
-               DISABLE BUTTON
-            ========================================== */
-
             withdrawBtn.disabled =
                 true;
 
@@ -825,10 +808,6 @@ if (withdrawalForm) {
 
 
             try {
-
-                /* =====================================
-                   CREATE WITHDRAWAL
-                ====================================== */
 
                 const withdrawalData = {
 
@@ -875,10 +854,6 @@ if (withdrawalForm) {
                 );
 
 
-                /* =====================================
-                   SUCCESS MESSAGE
-                ====================================== */
-
                 if (successMessage) {
 
                     successMessage.textContent =
@@ -889,11 +864,6 @@ if (withdrawalForm) {
                     );
 
                 }
-
-
-                /* =====================================
-                   RESET FORM
-                ====================================== */
 
                 withdrawalAmount.value =
                     "";
@@ -906,16 +876,6 @@ if (withdrawalForm) {
 
                 accountName.value =
                     "";
-
-
-                /* =====================================
-                   IMPORTANT
-
-                   DO NOT DEDUCT BALANCE HERE.
-
-                   Admin approval will handle the
-                   wallet deduction later.
-                ====================================== */
 
 
             } catch (error) {
@@ -947,14 +907,6 @@ if (withdrawalForm) {
 
             }
 
-
-            /* =========================================
-               RESTORE BUTTON
-
-               IMPORTANT:
-               Do NOT leave it permanently disabled.
-            ========================================== */
-
             withdrawBtn.disabled =
                 false;
 
@@ -968,10 +920,6 @@ if (withdrawalForm) {
 }
 
 
-/* =====================================================
-   CLEANUP
-===================================================== */
-
 window.addEventListener(
     "beforeunload",
     function () {
@@ -984,11 +932,6 @@ window.addEventListener(
 
     }
 );
-
-
-/* =====================================================
-   CONSOLE
-===================================================== */
 
 console.log(
     "KashPoint withdrawal system loaded successfully."

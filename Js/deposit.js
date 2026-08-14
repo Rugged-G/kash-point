@@ -1,5 +1,5 @@
 /* =====================================================
-   KASHPOINT - DEPOSIT JAVASCRIPT
+   KASHVICTOR - DEPOSIT JAVASCRIPT
    FIREBASE VERSION
    REAL-TIME DEPOSIT HISTORY
 ===================================================== */
@@ -14,11 +14,9 @@ import {
     db
 } from "./firebase.js";
 
-
 import {
     onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js";
-
 
 import {
     collection,
@@ -28,7 +26,6 @@ import {
     onSnapshot,
     query,
     where,
-    orderBy,
     serverTimestamp
 } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
 
@@ -73,7 +70,7 @@ let currentUser = null;
 
 
 /* =====================================================
-   REAL-TIME LISTENER
+   REAL-TIME HISTORY LISTENER
 ===================================================== */
 
 let unsubscribeHistory = null;
@@ -110,7 +107,7 @@ onAuthStateChanged(
 
 
         console.log(
-            "Customer logged in:",
+            "KashVictor customer logged in:",
             currentUser.uid
         );
 
@@ -123,7 +120,7 @@ onAuthStateChanged(
 
 
         /* =============================================
-           LOAD REAL-TIME HISTORY
+           LOAD DEPOSIT HISTORY
         ============================================== */
 
         loadDepositHistory();
@@ -137,6 +134,11 @@ onAuthStateChanged(
 ===================================================== */
 
 async function loadBalance() {
+
+    if (!currentUser) {
+        return;
+    }
+
 
     try {
 
@@ -157,8 +159,15 @@ async function loadBalance() {
         if (!userSnapshot.exists()) {
 
             console.error(
-                "Customer account was not found."
+                "Customer account was not found in Firestore."
             );
+
+            if (currentBalance) {
+
+                currentBalance.textContent =
+                    formatMoney(0);
+
+            }
 
             return;
 
@@ -171,7 +180,7 @@ async function loadBalance() {
 
         const balance =
             Number(
-                user.walletBalance || 0
+                user.walletBalance ?? 0
             );
 
 
@@ -190,6 +199,14 @@ async function loadBalance() {
             error
         );
 
+
+        if (currentBalance) {
+
+            currentBalance.textContent =
+                formatMoney(0);
+
+        }
+
     }
 
 }
@@ -201,8 +218,12 @@ async function loadBalance() {
 
 function formatMoney(amount) {
 
+    const numericAmount =
+        Number(amount) || 0;
+
+
     return "₦" +
-        Number(amount).toLocaleString(
+        numericAmount.toLocaleString(
             "en-NG",
             {
                 minimumFractionDigits: 2,
@@ -214,12 +235,73 @@ function formatMoney(amount) {
 
 
 /* =====================================================
+   FORMAT DATE
+===================================================== */
+
+function formatDepositDate(timestamp) {
+
+    if (
+        !timestamp ||
+        typeof timestamp.toDate !== "function"
+    ) {
+
+        return "Date unavailable";
+
+    }
+
+
+    try {
+
+        return timestamp
+            .toDate()
+            .toLocaleString(
+                "en-NG",
+                {
+                    dateStyle: "medium",
+                    timeStyle: "short"
+                }
+            );
+
+    } catch (error) {
+
+        console.error(
+            "Date formatting error:",
+            error
+        );
+
+        return "Date unavailable";
+
+    }
+
+}
+
+
+/* =====================================================
    REAL-TIME DEPOSIT HISTORY
 ===================================================== */
 
 function loadDepositHistory() {
 
     if (!depositHistory) {
+
+        console.error(
+            "Deposit history element was not found."
+        );
+
+        return;
+
+    }
+
+
+    if (!currentUser) {
+
+        depositHistory.innerHTML = `
+
+            <p class="empty-history">
+                Please login to view your deposit history.
+            </p>
+
+        `;
 
         return;
 
@@ -247,11 +329,18 @@ function loadDepositHistory() {
 
         unsubscribeHistory();
 
+        unsubscribeHistory = null;
+
     }
 
 
     /* =============================================
-       QUERY CUSTOMER DEPOSITS
+       QUERY ONLY BY USER ID
+       
+       IMPORTANT:
+       We intentionally DO NOT use orderBy()
+       here. This prevents Firestore index
+       problems.
     ============================================== */
 
     const depositsQuery =
@@ -265,11 +354,6 @@ function loadDepositHistory() {
                 "userId",
                 "==",
                 currentUser.uid
-            ),
-
-            orderBy(
-                "createdAt",
-                "desc"
             )
         );
 
@@ -286,7 +370,7 @@ function loadDepositHistory() {
             function (snapshot) {
 
                 console.log(
-                    "Customer deposits found:",
+                    "KashVictor deposits found:",
                     snapshot.size
                 );
 
@@ -311,6 +395,59 @@ function loadDepositHistory() {
 
 
                 /* =================================
+                   CONVERT SNAPSHOT TO ARRAY
+                ================================== */
+
+                const deposits = [];
+
+
+                snapshot.forEach(
+                    function (depositSnapshot) {
+
+                        deposits.push({
+
+                            id:
+                                depositSnapshot.id,
+
+                            data:
+                                depositSnapshot.data()
+
+                        });
+
+                    }
+                );
+
+
+                /* =================================
+                   SORT NEWEST FIRST
+                   
+                   This replaces Firestore orderBy()
+                ================================== */
+
+                deposits.sort(
+                    function (a, b) {
+
+                        const dateA =
+                            a.data.createdAt &&
+                            typeof a.data.createdAt.toMillis === "function"
+                                ? a.data.createdAt.toMillis()
+                                : 0;
+
+
+                        const dateB =
+                            b.data.createdAt &&
+                            typeof b.data.createdAt.toMillis === "function"
+                                ? b.data.createdAt.toMillis()
+                                : 0;
+
+
+                        return dateB - dateA;
+
+                    }
+                );
+
+
+                /* =================================
                    CLEAR OLD HISTORY
                 ================================== */
 
@@ -321,12 +458,20 @@ function loadDepositHistory() {
                    DISPLAY TRANSACTIONS
                 ================================== */
 
-                snapshot.forEach(
-                    function (depositSnapshot) {
+                deposits.forEach(
+                    function (depositItemData) {
 
                         const deposit =
-                            depositSnapshot.data();
+                            depositItemData.data;
 
+
+                        const transactionId =
+                            depositItemData.id;
+
+
+                        /* =============================
+                           CREATE CONTAINER
+                        ============================== */
 
                         const depositItem =
                             document.createElement(
@@ -344,7 +489,7 @@ function loadDepositHistory() {
 
                         const amount =
                             Number(
-                                deposit.amount || 0
+                                deposit.amount ?? 0
                             );
 
 
@@ -361,23 +506,10 @@ function loadDepositHistory() {
                            DATE
                         ============================== */
 
-                        let dateText =
-                            "Date unavailable";
-
-
-                        if (
-                            deposit.createdAt &&
-                            deposit.createdAt.toDate
-                        ) {
-
-                            dateText =
+                        const dateText =
+                            formatDepositDate(
                                 deposit.createdAt
-                                    .toDate()
-                                    .toLocaleString(
-                                        "en-NG"
-                                    );
-
-                        }
+                            );
 
 
                         /* =============================
@@ -389,7 +521,8 @@ function loadDepositHistory() {
 
 
                         if (
-                            status === "Approved"
+                            String(status).toLowerCase()
+                            === "approved"
                         ) {
 
                             statusClass =
@@ -398,8 +531,9 @@ function loadDepositHistory() {
                         }
 
 
-                        if (
-                            status === "Rejected"
+                        else if (
+                            String(status).toLowerCase()
+                            === "rejected"
                         ) {
 
                             statusClass =
@@ -409,15 +543,36 @@ function loadDepositHistory() {
 
 
                         /* =============================
-                           TRANSACTION ID
+                           PAYMENT METHOD
                         ============================== */
 
-                        const transactionId =
-                            depositSnapshot.id;
+                        let methodText =
+                            deposit.method ||
+                            "N/A";
+
+
+                        if (
+                            methodText === "bank"
+                        ) {
+
+                            methodText =
+                                "Bank Transfer";
+
+                        }
+
+
+                        else if (
+                            methodText === "ussd"
+                        ) {
+
+                            methodText =
+                                "USSD";
+
+                        }
 
 
                         /* =============================
-                           DISPLAY
+                           CREATE DISPLAY
                         ============================== */
 
                         depositItem.innerHTML = `
@@ -430,44 +585,55 @@ function loadDepositHistory() {
 
 
                                 <p>
+
                                     <strong>
                                         Method:
                                     </strong>
 
-                                    ${
-                                        deposit.method ||
-                                        "N/A"
-                                    }
+                                    ${escapeHTML(
+                                        methodText
+                                    )}
+
                                 </p>
 
 
                                 <p>
+
                                     <strong>
                                         Reference:
                                     </strong>
 
-                                    ${
+                                    ${escapeHTML(
                                         deposit.reference ||
                                         "N/A"
-                                    }
+                                    )}
+
                                 </p>
 
 
                                 <p>
+
                                     <strong>
                                         Date:
                                     </strong>
 
-                                    ${dateText}
+                                    ${escapeHTML(
+                                        dateText
+                                    )}
+
                                 </p>
 
 
                                 <p>
+
                                     <strong>
                                         Transaction ID:
                                     </strong>
 
-                                    ${transactionId}
+                                    ${escapeHTML(
+                                        transactionId
+                                    )}
+
                                 </p>
 
                             </div>
@@ -478,7 +644,9 @@ function loadDepositHistory() {
                                 <span
                                     class="deposit-status ${statusClass}"
                                 >
-                                    ${status}
+                                    ${escapeHTML(
+                                        status
+                                    )}
                                 </span>
 
                             </div>
@@ -519,6 +687,39 @@ function loadDepositHistory() {
 
 
 /* =====================================================
+   ESCAPE HTML
+   Prevents user-entered reference text from
+   being interpreted as HTML.
+===================================================== */
+
+function escapeHTML(value) {
+
+    return String(value)
+        .replace(
+            /&/g,
+            "&amp;"
+        )
+        .replace(
+            /</g,
+            "&lt;"
+        )
+        .replace(
+            />/g,
+            "&gt;"
+        )
+        .replace(
+            /"/g,
+            "&quot;"
+        )
+        .replace(
+            /'/g,
+            "&#039;"
+        );
+
+}
+
+
+/* =====================================================
    PAYMENT METHOD INSTRUCTIONS
 ===================================================== */
 
@@ -532,6 +733,10 @@ if (paymentMethod) {
                 paymentMethod.value;
 
 
+            /* =========================================
+               BANK TRANSFER
+            ========================================== */
+
             if (
                 method === "bank"
             ) {
@@ -544,7 +749,7 @@ if (paymentMethod) {
 
                     <p>
                         Transfer your money to the
-                        Account provided by the
+                        account provided by the
                         administrator.
                     </p>
 
@@ -559,6 +764,10 @@ if (paymentMethod) {
             }
 
 
+            /* =========================================
+               USSD
+            ========================================== */
+
             else if (
                 method === "ussd"
             ) {
@@ -572,7 +781,28 @@ if (paymentMethod) {
                     <p>
                         Complete your payment using the
                         USSD instructions provided by
-                        KashPoint.
+                        KashVictor.
+                    </p>
+
+                    <p>
+                        <strong>
+                            Bank Name:
+                        </strong>
+                        Opay
+                    </p>
+
+                    <p>
+                        <strong>
+                            Account Number:
+                        </strong>
+                        9030554315
+                    </p>
+
+                    <p>
+                        <strong>
+                            Account Name:
+                        </strong>
+                        Daniel Victor Audu
                     </p>
 
                     <p>
@@ -585,6 +815,10 @@ if (paymentMethod) {
 
             }
 
+
+            /* =========================================
+               NO METHOD
+            ========================================== */
 
             else {
 
@@ -695,15 +929,21 @@ if (depositForm) {
             ========================================== */
 
             const amountValue =
-                depositAmount.value.trim();
+                depositAmount
+                    ? depositAmount.value.trim()
+                    : "";
 
 
             const methodValue =
-                paymentMethod.value;
+                paymentMethod
+                    ? paymentMethod.value
+                    : "";
 
 
             const referenceValue =
-                transactionReference.value.trim();
+                transactionReference
+                    ? transactionReference.value.trim()
+                    : "";
 
 
             const amount =
@@ -716,12 +956,12 @@ if (depositForm) {
 
 
             /* =========================================
-               AMOUNT
+               VALIDATE AMOUNT
             ========================================== */
 
             if (
                 !amountValue ||
-                isNaN(amount) ||
+                !Number.isFinite(amount) ||
                 amount < 100
             ) {
 
@@ -736,7 +976,7 @@ if (depositForm) {
 
 
             /* =========================================
-               METHOD
+               VALIDATE METHOD
             ========================================== */
 
             if (!methodValue) {
@@ -752,7 +992,7 @@ if (depositForm) {
 
 
             /* =========================================
-               REFERENCE
+               VALIDATE REFERENCE
             ========================================== */
 
             if (
@@ -784,18 +1024,21 @@ if (depositForm) {
                DISABLE BUTTON
             ========================================== */
 
-            depositBtn.disabled =
-                true;
+            if (depositBtn) {
 
+                depositBtn.disabled =
+                    true;
 
-            depositBtn.textContent =
-                "Submitting...";
+                depositBtn.textContent =
+                    "Submitting...";
+
+            }
 
 
             try {
 
                 /* =====================================
-                   CREATE DEPOSIT
+                   CREATE DEPOSIT DATA
                 ====================================== */
 
                 const depositData = {
@@ -804,7 +1047,7 @@ if (depositForm) {
                         currentUser.uid,
 
                     userEmail:
-                        currentUser.email,
+                        currentUser.email || "",
 
                     amount:
                         amount,
@@ -839,7 +1082,7 @@ if (depositForm) {
 
 
                 console.log(
-                    "Deposit created:",
+                    "KashVictor deposit created:",
                     depositRef.id
                 );
 
@@ -848,12 +1091,16 @@ if (depositForm) {
                    SUCCESS MESSAGE
                 ====================================== */
 
-                successMessage.textContent =
-                    "Deposit submitted successfully! It is now pending admin approval.";
+                if (successMessage) {
 
-                successMessage.classList.add(
-                    "show"
-                );
+                    successMessage.textContent =
+                        "Deposit submitted successfully! It is now pending admin approval.";
+
+                    successMessage.classList.add(
+                        "show"
+                    );
+
+                }
 
 
                 /* =====================================
@@ -863,18 +1110,39 @@ if (depositForm) {
                 depositForm.reset();
 
 
-                paymentInstructions.innerHTML = `
+                /* =====================================
+                   RESET PAYMENT INSTRUCTIONS
+                ====================================== */
 
-                    <h3>
-                        Payment Instructions
-                    </h3>
+                if (paymentInstructions) {
 
-                    <p>
-                        Select a payment method above
-                        to see the payment instructions.
-                    </p>
+                    paymentInstructions.innerHTML = `
 
-                `;
+                        <h3>
+                            Payment Instructions
+                        </h3>
+
+                        <p>
+                            Select a payment method above
+                            to see the payment instructions.
+                        </p>
+
+                    `;
+
+                }
+
+
+                /* =====================================
+                   HISTORY NOTE
+                   
+                   onSnapshot() will automatically
+                   detect the new deposit and add it
+                   to the history.
+                ====================================== */
+
+                console.log(
+                    "Deposit history will update automatically."
+                );
 
 
             } catch (error) {
@@ -885,10 +1153,26 @@ if (depositForm) {
                 );
 
 
-                showError(
-                    "referenceError",
-                    "Unable to submit deposit. Please try again."
-                );
+                if (
+                    error.code ===
+                    "permission-denied"
+                ) {
+
+                    showError(
+                        "referenceError",
+                        "Firebase denied this deposit. Please check your Firestore security rules."
+                    );
+
+                }
+
+                else {
+
+                    showError(
+                        "referenceError",
+                        "Unable to submit deposit. Please try again."
+                    );
+
+                }
 
             }
 
@@ -897,12 +1181,15 @@ if (depositForm) {
                ENABLE BUTTON
             ========================================== */
 
-            depositBtn.disabled =
-                false;
+            if (depositBtn) {
 
+                depositBtn.disabled =
+                    false;
 
-            depositBtn.textContent =
-                "Submit Deposit";
+                depositBtn.textContent =
+                    "Submit Deposit";
+
+            }
 
         }
     );
@@ -948,6 +1235,32 @@ formInputs.forEach(
             }
         );
 
+
+        input.addEventListener(
+            "change",
+            function () {
+
+                const errorId =
+                    input.id +
+                    "Error";
+
+
+                const errorElement =
+                    document.getElementById(
+                        errorId
+                    );
+
+
+                if (errorElement) {
+
+                    errorElement.textContent =
+                        "";
+
+                }
+
+            }
+        );
+
     }
 );
 
@@ -957,5 +1270,5 @@ formInputs.forEach(
 ===================================================== */
 
 console.log(
-    "KashPoint Firebase deposit page loaded successfully."
+    "KashVictor Firebase deposit page loaded successfully."
 );
