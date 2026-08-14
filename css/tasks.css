@@ -1,0 +1,767 @@
+/* =====================================================
+   KASHVICTOR - TASKS PAGE
+===================================================== */
+
+
+/* =====================================================
+   RESET
+===================================================== */
+
+* {
+
+    margin: 0;
+
+    padding: 0;
+
+    box-sizing: border-box;
+
+}
+
+
+body {
+
+    font-family:
+        Arial,
+        Helvetica,
+        sans-serif;
+
+    background: #f5f7fb;
+
+    color: #172033;
+
+    min-height: 100vh;
+
+}
+
+
+/* =====================================================
+   PAGE
+===================================================== */
+
+.tasks-page {
+
+    min-height: 100vh;
+
+    padding-bottom: 90px;
+
+}
+
+
+/* =====================================================
+   HEADER
+===================================================== */
+
+.tasks-header {
+
+    background: #ffffff;
+
+    border-bottom: 1px solid #e9edf3;
+
+    padding: 18px 6%;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    gap: 20px;
+
+}
+
+
+.back-btn {
+
+    text-decoration: none;
+
+    color: #172033;
+
+    font-weight: 600;
+
+    font-size: 14px;
+
+}
+
+
+.header-title {
+
+    text-align: center;
+
+}
+
+
+.header-title h1 {
+
+    font-size: 22px;
+
+    margin-bottom: 4px;
+
+}
+
+
+.header-title p {
+
+    font-size: 13px;
+
+    color: #7b8495;
+
+}
+
+
+.header-balance {
+
+    text-align: right;
+
+}
+
+
+.header-balance span {
+
+    display: block;
+
+    font-size: 11px;
+
+    color: #8a92a3;
+
+    margin-bottom: 3px;
+
+}
+
+
+.header-balance strong {
+
+    font-size: 16px;
+
+}
+
+
+/* =====================================================
+   MAIN CONTAINER
+===================================================== */
+
+.tasks-container {
+
+    width: 92%;
+
+    max-width: 1100px;
+
+    margin: 30px auto;
+
+}
+
+
+/* =====================================================
+   INTRO
+===================================================== */
+
+.tasks-intro {
+
+    background: #ffffff;
+
+    border-radius: 18px;
+
+    padding: 28px;
+
+    margin-bottom: 20px;
+
+    border: 1px solid #e9edf3;
+
+}
+
+
+.section-label {
+
+    font-size: 11px;
+
+    font-weight: 700;
+
+    letter-spacing: 1.2px;
+
+    color: #6d7585;
+
+}
+
+
+.tasks-intro h2 {
+
+    margin-top: 7px;
+
+    font-size: 28px;
+
+}
+
+
+.tasks-intro p {
+
+    color: #737d8f;
+
+    margin-top: 8px;
+
+    font-size: 14px;
+
+    line-height: 1.6;
+
+}
+
+
+/* =====================================================
+   STATS
+===================================================== */
+
+.task-stats {
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(3, 1fr);
+
+    gap: 16px;
+
+    margin-bottom: 24px;
+
+}
+
+
+.task-stat {
+
+    background: #ffffff;
+
+    border: 1px solid #e9edf3;
+
+    border-radius: 16px;
+
+    padding: 20px;
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 14px;
+
+}
+
+
+.stat-icon {
+
+    width: 46px;
+
+    height: 46px;
+
+    border-radius: 12px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    background: #f0f3f8;
+
+    font-size: 20px;
+
+}
+
+
+.task-stat strong {
+
+    display: block;
+
+    font-size: 20px;
+
+}
+
+
+.task-stat p {
+
+    color: #7d8697;
+
+    font-size: 12px;
+
+    margin-top: 3px;
+
+}
+
+
+/* =====================================================
+   MESSAGE
+===================================================== */
+
+.task-message {
+
+    display: none;
+
+    padding: 14px 18px;
+
+    border-radius: 12px;
+
+    margin-bottom: 18px;
+
+    font-size: 14px;
+
+    font-weight: 600;
+
+}
+
+
+.task-message.show {
+
+    display: block;
+
+}
+
+
+.task-message.success {
+
+    background: #eaf8ef;
+
+    color: #16803c;
+
+}
+
+
+.task-message.error {
+
+    background: #fff0f0;
+
+    color: #c62828;
+
+}
+
+
+/* =====================================================
+   TASK LIST
+===================================================== */
+
+.task-list {
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(2, 1fr);
+
+    gap: 18px;
+
+}
+
+
+/* =====================================================
+   TASK CARD
+===================================================== */
+
+.task-card {
+
+    background: #ffffff;
+
+    border: 1px solid #e9edf3;
+
+    border-radius: 18px;
+
+    padding: 22px;
+
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+
+}
+
+
+.task-card:hover {
+
+    transform: translateY(-2px);
+
+    box-shadow:
+        0 8px 25px rgba(
+            0,
+            0,
+            0,
+            0.06
+        );
+
+}
+
+
+.task-top {
+
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: flex-start;
+
+    gap: 15px;
+
+}
+
+
+.task-icon {
+
+    width: 50px;
+
+    height: 50px;
+
+    border-radius: 14px;
+
+    background: #f0f3f8;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    font-size: 23px;
+
+}
+
+
+.task-reward {
+
+    font-size: 16px;
+
+    font-weight: 700;
+
+}
+
+
+.task-card h3 {
+
+    font-size: 18px;
+
+    margin-top: 18px;
+
+}
+
+
+.task-card p {
+
+    color: #737d8f;
+
+    font-size: 13px;
+
+    line-height: 1.6;
+
+    margin-top: 7px;
+
+}
+
+
+.task-action {
+
+    width: 100%;
+
+    border: none;
+
+    border-radius: 10px;
+
+    padding: 13px;
+
+    margin-top: 18px;
+
+    background: #172033;
+
+    color: #ffffff;
+
+    font-size: 14px;
+
+    font-weight: 700;
+
+    cursor: pointer;
+
+    transition:
+        opacity 0.2s ease;
+
+}
+
+
+.task-action:hover {
+
+    opacity: 0.9;
+
+}
+
+
+.task-action.completed {
+
+    background: #e8f6ed;
+
+    color: #16803c;
+
+    cursor: default;
+
+}
+
+
+.task-action.claim {
+
+    background: #172033;
+
+    color: #ffffff;
+
+}
+
+
+.task-action:disabled {
+
+    opacity: 0.7;
+
+    cursor: not-allowed;
+
+}
+
+
+/* =====================================================
+   LOADING
+===================================================== */
+
+.loading-task {
+
+    background: #ffffff;
+
+    border: 1px solid #e9edf3;
+
+    border-radius: 18px;
+
+    padding: 45px;
+
+    text-align: center;
+
+    grid-column: 1 / -1;
+
+}
+
+
+.loading-spinner {
+
+    width: 30px;
+
+    height: 30px;
+
+    border: 3px solid #e6e9ef;
+
+    border-top-color: #172033;
+
+    border-radius: 50%;
+
+    margin: 0 auto 12px;
+
+    animation:
+        spin 0.8s linear infinite;
+
+}
+
+
+.loading-task p {
+
+    color: #7d8697;
+
+    font-size: 14px;
+
+}
+
+
+@keyframes spin {
+
+    to {
+
+        transform: rotate(360deg);
+
+    }
+
+}
+
+
+/* =====================================================
+   EMPTY
+===================================================== */
+
+.empty-task {
+
+    background: #ffffff;
+
+    border: 1px solid #e9edf3;
+
+    border-radius: 18px;
+
+    padding: 45px;
+
+    text-align: center;
+
+    grid-column: 1 / -1;
+
+}
+
+
+.empty-task h3 {
+
+    margin-bottom: 8px;
+
+}
+
+
+.empty-task p {
+
+    color: #7d8697;
+
+    font-size: 14px;
+
+}
+
+
+/* =====================================================
+   BOTTOM NAVIGATION
+===================================================== */
+
+.bottom-nav {
+
+    position: fixed;
+
+    left: 0;
+
+    right: 0;
+
+    bottom: 0;
+
+    height: 70px;
+
+    background: #ffffff;
+
+    border-top: 1px solid #e9edf3;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    gap: 50px;
+
+    z-index: 1000;
+
+}
+
+
+.nav-item {
+
+    text-decoration: none;
+
+    color: #8a92a3;
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+
+    gap: 4px;
+
+    font-size: 18px;
+
+}
+
+
+.nav-item small {
+
+    font-size: 10px;
+
+}
+
+
+.nav-item.active {
+
+    color: #172033;
+
+    font-weight: 700;
+
+}
+
+
+/* =====================================================
+   MOBILE
+===================================================== */
+
+@media (
+    max-width: 700px
+) {
+
+    .tasks-header {
+
+        padding: 15px;
+
+    }
+
+
+    .header-title h1 {
+
+        font-size: 18px;
+
+    }
+
+
+    .header-title p {
+
+        display: none;
+
+    }
+
+
+    .header-balance strong {
+
+        font-size: 14px;
+
+    }
+
+
+    .tasks-container {
+
+        width: 94%;
+
+        margin-top: 20px;
+
+    }
+
+
+    .tasks-intro {
+
+        padding: 22px;
+
+    }
+
+
+    .tasks-intro h2 {
+
+        font-size: 23px;
+
+    }
+
+
+    .task-stats {
+
+        grid-template-columns: 1fr;
+
+    }
+
+
+    .task-list {
+
+        grid-template-columns: 1fr;
+
+    }
+
+
+    .bottom-nav {
+
+        gap: 20px;
+
+        justify-content:
+            space-around;
+
+    }
+
+
+    .nav-item {
+
+        font-size: 17px;
+
+    }
+
+}

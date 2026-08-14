@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <meta
+        name="description"
+        content="KashVictor referral program"
+    >
+
+    <title>KashVictor - Refer & Earn</title>
+
+    <link
+        rel="stylesheet"
+        href="css/refer.css"
+    >
+
+</head>
+
+
+<body>
+
+    <main class="refer-page">
+
+
+        <!-- ==============================
+             HEADER
+        =============================== -->
+
+        <header class="refer-header">
+
+            <a
+                href="dashboard.html"
+                class="back-btn"
+            >
+                ← Dashboard
+            </a>
+
+            <div class="logo">
+                Kash<span>Victor</span>
+            </div>
+
+        </header>
+
+
+
+        <!-- ==============================
+             PAGE INTRO
+        =============================== -->
+
+        <section class="refer-intro">
+
+            <span class="intro-label">
+                REFERRAL PROGRAM
+            </span>
+
+            <h1>
+                Refer friends.
+                <span>Earn ₦500.</span>
+            </h1>
+
+            <p>
+                Invite your friends to KashVictor and
+                earn ₦500 whenever someone successfully
+                registers using your referral code.
+            </p>
+
+        </section>
+
+
+
+        <!-- ==============================
+             REFERRAL STATS
+        =============================== -->
+
+        <section class="stats-grid">
+
+
+            <div class="stat-card">
+
+                <div class="stat-icon">
+                    👥
+                </div>
+
+                <div>
+
+                    <h2 id="totalReferrals">
+                        0
+                    </h2>
+
+                    <p>
+                        Total Referrals
+                    </p>
+
+                </div>
+
+            </div>
+
+
+
+            <div class="stat-card">
+
+                <div class="stat-icon">
+                    💰
+                </div>
+
+                <div>
+
+                    <h2 id="referralEarnings">
+                        ₦0.00
+                    </h2>
+
+                    <p>
+                        Referral Earnings
+                    </p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- ==============================
+             REFERRAL CODE CARD
+        =============================== -->
+
+        <section class="code-card">
+
+            <span class="card-label">
+                YOUR REFERRAL CODE
+            </span>
+
+            <h2 id="referralCode">
+                Loading...
+            </h2>
+
+            <p>
+                Share this code with your friends.
+            </p>
+
+
+            <div class="code-actions">
+
+                <button
+                    type="button"
+                    id="copyCode"
+                    class="primary-btn"
+                >
+                    Copy Code
+                </button>
+
+
+                <button
+                    type="button"
+                    id="shareCode"
+                    class="secondary-btn"
+                >
+                    Share Link
+                </button>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- ==============================
+             HOW IT WORKS
+        =============================== -->
+
+        <section class="how-section">
+
+            <h2>
+                How it works
+            </h2>
+
+
+            <div class="steps">
+
+
+                <div class="step">
+
+                    <div class="step-number">
+                        1
+                    </div>
+
+                    <div>
+
+                        <h3>
+                            Share your code
+                        </h3>
+
+                        <p>
+                            Send your referral code or
+                            referral link to your friends.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+
+                <div class="step">
+
+                    <div class="step-number">
+                        2
+                    </div>
+
+                    <div>
+
+                        <h3>
+                            Friend registers
+                        </h3>
+
+                        <p>
+                            Your friend creates a KashVictor
+                            account using your referral code.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+
+                <div class="step">
+
+                    <div class="step-number">
+                        3
+                    </div>
+
+                    <div>
+
+                        <h3>
+                            You earn ₦500
+                        </h3>
+
+                        <p>
+                            Once the referral is successfully
+                            recorded, ₦500 is added to your
+                            referral earnings.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- ==============================
+             REFERRAL HISTORY
+        =============================== -->
+
+        <section class="history-section">
+
+            <div class="section-heading">
+
+                <div>
+
+                    <h2>
+                        Referral History
+                    </h2>
+
+                    <p>
+                        Your successful referrals
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div
+                id="referralHistory"
+                class="referral-history"
+            >
+
+                <div class="empty-history">
+
+                    <div class="empty-icon">
+                        👥
+                    </div>
+
+                    <p>
+                        No referrals yet.
+                    </p>
+
+                    <span>
+                        Share your referral link to
+                        start earning.
+                    </span>
+                </div>
+            </div>
+        </section>
+
+        <a href="dashboard.html" class="dashboard-btn">Back to Dashboard</a>
+    </main>
+
+<script type="module" src="Js/refer.js"></script>
+</body>
+
+</html>

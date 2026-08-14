@@ -15,7 +15,8 @@ import {
 
 
 import {
-    signInWithEmailAndPassword
+    signInWithEmailAndPassword,
+    sendPasswordResetEmail
 } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js";
 
 
@@ -159,7 +160,8 @@ function clearErrors() {
     errors.forEach(
         function (error) {
 
-            error.textContent = "";
+            error.textContent =
+                "";
 
         }
     );
@@ -244,11 +246,15 @@ if (loginForm) {
                DISABLE BUTTON
             ========================================== */
 
-            loginBtn.disabled =
-                true;
+            if (loginBtn) {
 
-            loginBtn.textContent =
-                "Logging in...";
+                loginBtn.disabled =
+                    true;
+
+                loginBtn.textContent =
+                    "Logging in...";
+
+            }
 
 
             try {
@@ -303,11 +309,16 @@ if (loginForm) {
                     );
 
 
-                    loginBtn.disabled =
-                        false;
+                    if (loginBtn) {
 
-                    loginBtn.textContent =
-                        "Login";
+                        loginBtn.disabled =
+                            false;
+
+                        loginBtn.textContent =
+                            "Login";
+
+                    }
+
 
                     return;
 
@@ -338,12 +349,16 @@ if (loginForm) {
                     firebaseUser.uid === ADMIN_UID
                 ) {
 
-                    successMessage.textContent =
-                        "Admin login successful! Redirecting...";
+                    if (successMessage) {
 
-                    successMessage.classList.add(
-                        "show"
-                    );
+                        successMessage.textContent =
+                            "Admin login successful! Redirecting...";
+
+                        successMessage.classList.add(
+                            "show"
+                        );
+
+                    }
 
 
                     setTimeout(
@@ -366,13 +381,16 @@ if (loginForm) {
                    CUSTOMER LOGIN
                 ====================================== */
 
-                successMessage.textContent =
-                    "Login successful! Redirecting...";
+                if (successMessage) {
 
+                    successMessage.textContent =
+                        "Login successful! Redirecting...";
 
-                successMessage.classList.add(
-                    "show"
-                );
+                    successMessage.classList.add(
+                        "show"
+                    );
+
+                }
 
 
                 setTimeout(
@@ -446,21 +464,37 @@ if (loginForm) {
 
                 }
 
+                else if (
+                    error.code ===
+                    "auth/network-request-failed"
+                ) {
+
+                    showError(
+                        "emailError",
+                        "Network error. Please check your internet connection."
+                    );
+
+                }
+
                 else {
 
                     showError(
                         "emailError",
-                        "Unable to login. Please check your Firebase connection."
+                        "Unable to login. Please check your email and password."
                     );
 
                 }
 
 
-                loginBtn.disabled =
-                    false;
+                if (loginBtn) {
 
-                loginBtn.textContent =
-                    "Login";
+                    loginBtn.disabled =
+                        false;
+
+                    loginBtn.textContent =
+                        "Login";
+
+                }
 
             }
 
@@ -526,13 +560,179 @@ if (forgotPassword) {
 
     forgotPassword.addEventListener(
         "click",
-        function (event) {
+        async function (event) {
 
             event.preventDefault();
 
-            alert(
-                "Password recovery will be added soon."
-            );
+
+            /* =========================================
+               GET EMAIL
+            ========================================== */
+
+            const emailValue =
+                email
+                    ? email.value
+                        .trim()
+                        .toLowerCase()
+                    : "";
+
+
+            /* =========================================
+               CHECK EMAIL
+            ========================================== */
+
+            if (!emailValue) {
+
+                alert(
+                    "Please enter your email address first."
+                );
+
+                if (email) {
+
+                    email.focus();
+
+                }
+
+                return;
+
+            }
+
+
+            if (
+                !isValidEmail(
+                    emailValue
+                )
+            ) {
+
+                showError(
+                    "emailError",
+                    "Please enter a valid email address."
+                );
+
+                if (email) {
+
+                    email.focus();
+
+                }
+
+                return;
+
+            }
+
+
+            /* =========================================
+               DISABLE FORGOT PASSWORD LINK
+            ========================================== */
+
+            forgotPassword.style.pointerEvents =
+                "none";
+
+            forgotPassword.style.opacity =
+                "0.6";
+
+
+            try {
+
+                /* =====================================
+                   SEND PASSWORD RESET EMAIL
+                ====================================== */
+
+                await sendPasswordResetEmail(
+                    auth,
+                    emailValue
+                );
+
+
+                alert(
+                    "Password reset email sent successfully. Please check your email inbox and follow the instructions to create a new password."
+                );
+
+
+            } catch (error) {
+
+                console.error(
+                    "Password reset error:",
+                    error
+                );
+
+
+                /* =====================================
+                   FIREBASE ERROR HANDLING
+                ====================================== */
+
+                if (
+                    error.code ===
+                    "auth/user-not-found"
+                ) {
+
+                    showError(
+                        "emailError",
+                        "No account was found with this email address."
+                    );
+
+                }
+
+                else if (
+                    error.code ===
+                    "auth/invalid-email"
+                ) {
+
+                    showError(
+                        "emailError",
+                        "Please enter a valid email address."
+                    );
+
+                }
+
+                else if (
+                    error.code ===
+                    "auth/too-many-requests"
+                ) {
+
+                    alert(
+                        "Too many password reset requests. Please wait a while and try again."
+                    );
+
+                }
+
+                else if (
+                    error.code ===
+                    "auth/network-request-failed"
+                ) {
+
+                    alert(
+                        "Network error. Please check your internet connection and try again."
+                    );
+
+                }
+
+                else {
+
+                    console.error(
+                        "Password reset failed:",
+                        error.message
+                    );
+
+
+                    alert(
+                        "Unable to send password reset email. Please try again."
+                    );
+
+                }
+
+            } finally {
+
+                /* =====================================
+                   ENABLE LINK AGAIN
+                ====================================== */
+
+                forgotPassword.style.pointerEvents =
+                    "";
+
+                forgotPassword.style.opacity =
+                    "";
+
+            }
 
         }
     );

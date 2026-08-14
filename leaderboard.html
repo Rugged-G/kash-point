@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <meta
+        name="description"
+        content="KashVictor Leaderboard - See the top earners, referrers and task achievers."
+    >
+
+    <title>KashVictor - Leaderboard</title>
+
+    <link
+        rel="stylesheet"
+        href="css/leaderboard.css"
+    >
+
+</head>
+
+
+<body>
+
+
+    <!-- =====================================================
+         PAGE
+    ====================================================== -->
+
+    <main class="leaderboard-page">
+
+
+        <!-- =================================================
+             HEADER
+        ================================================== -->
+
+        <header class="leaderboard-header">
+
+            <div class="header-left">
+
+                <a
+                    href="dashboard.html"
+                    class="back-btn"
+                >
+                    ←
+                </a>
+
+                <div>
+
+                    <p class="header-label">
+                        KASHVICTOR
+                    </p>
+
+                    <h1>
+                        Leaderboard
+                    </h1>
+
+                </div>
+
+            </div>
+
+
+            <div class="trophy-icon">
+                🏆
+            </div>
+
+        </header>
+
+
+
+        <!-- =================================================
+             INTRO
+        ================================================== -->
+
+        <section class="intro-card">
+
+            <div class="intro-icon">
+                🏆
+            </div>
+
+            <div>
+
+                <h2>
+                    Compete. Earn. Rise.
+                </h2>
+
+                <p>
+                    See how you rank against other
+                    KashVictor users.
+                </p>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- =================================================
+             MY RANK
+        ================================================== -->
+
+        <section class="my-rank-card">
+
+            <div class="my-rank-left">
+
+                <div
+                    class="my-avatar"
+                    id="myAvatar"
+                >
+                    U
+                </div>
+
+                <div>
+
+                    <span>
+                        YOUR RANK
+                    </span>
+
+                    <h2 id="myRank">
+                        --
+                    </h2>
+
+                </div>
+
+            </div>
+
+
+            <div class="my-rank-stats">
+
+                <div>
+
+                    <strong id="myEarnings">
+                        ₦0.00
+                    </strong>
+
+                    <small>
+                        Earnings
+                    </small>
+
+                </div>
+
+
+                <div>
+
+                    <strong id="myReferrals">
+                        0
+                    </strong>
+
+                    <small>
+                        Referrals
+                    </small>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- =================================================
+             LEADERBOARD TABS
+        ================================================== -->
+
+        <section class="leaderboard-section">
+
+            <div class="tabs">
+
+                <button
+                    type="button"
+                    class="tab active"
+                    data-category="earnings"
+                >
+                    💰 Top Earners
+                </button>
+
+
+                <button
+                    type="button"
+                    class="tab"
+                    data-category="referrals"
+                >
+                    👥 Top Referrers
+                </button>
+
+
+                <button
+                    type="button"
+                    class="tab"
+                    data-category="tasks"
+                >
+                    📋 Top Tasks
+                </button>
+
+            </div>
+
+
+
+            <!-- =================================================
+                 LOADING
+            ================================================== -->
+
+            <div
+                id="loading"
+                class="loading"
+            >
+
+                <div class="loading-spinner"></div>
+
+                <p>
+                    Loading leaderboard...
+                </p>
+
+            </div>
+
+
+
+            <!-- =================================================
+                 LEADERBOARD LIST
+            ================================================== -->
+
+            <div
+                id="leaderboardList"
+                class="leaderboard-list"
+            ></div>
+
+
+        </section>
+
+
+
+        <!-- =================================================
+             INFO
+        ================================================== -->
+
+        <section class="info-card">
+
+            <div class="info-icon">
+                💡
+            </div>
+
+            <div>
+
+                <h3>
+                    How rankings work
+                </h3>
+
+                <p id="rankingDescription">
+                    Users are ranked by their total earnings.
+                </p>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- =================================================
+             REFERRAL CTA
+        ================================================== -->
+
+        <section class="referral-cta">
+
+            <div>
+
+                <span>
+                    WANT TO CLIMB THE RANKINGS?
+                </span>
+
+                <h2>
+                    Invite more friends.
+                </h2>
+
+                <p>
+                    Earn ₦500 for every successful referral.
+                </p>
+
+            </div>
+
+
+            <a
+                href="dashboard.html"
+                class="cta-button"
+            >
+                Refer Friends
+            </a>
+
+        </section>
+
+
+
+        <!-- =================================================
+             BOTTOM NAVIGATION
+        ================================================== -->
+
+        <nav class="bottom-nav">
+
+            <a
+                href="dashboard.html"
+                class="nav-item"
+            >
+
+                <span>
+                    🏠
+                </span>
+
+                <small>
+                    Home
+                </small>
+
+            </a>
+
+
+            <a
+                href="tasks.html"
+                class="nav-item"
+            >
+
+                <span>
+                    📋
+                </span>
+
+                <small>
+                    Tasks
+                </small>
+
+            </a>
+
+
+            <a
+                href="leaderboard.html"
+                class="nav-item active"
+            >
+
+                <span>
+                    🏆
+                </span>
+
+                <small>
+                    Rank
+                </small>
+
+            </a>
+
+
+            <a
+                href="refer.html"
+                class="nav-item"
+            >
+
+                <span>
+                    👥
+                </span>
+
+                <small>
+                    Refer
+                </small>
+
+            </a>
+
+
+            <a
+                href="profile.html"
+                class="nav-item"
+            >
+
+                <span>
+                    👤
+                </span>
+
+                <small>
+                    Profile
+                </small>
+
+            </a>
+
+        </nav>
+
+    </main>
+
+
+
+    <!-- =====================================================
+         JAVASCRIPT
+    ====================================================== -->
+
+    <script
+        type="module"
+        src="Js/leaderboard.js"
+    ></script>
+
+</body>
+
+</html>

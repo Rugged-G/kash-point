@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <meta
+        name="description"
+        content="Complete tasks and earn rewards on KashVictor."
+    >
+
+    <title>KashVictor - Tasks</title>
+
+    <link
+        rel="stylesheet"
+        href="css/tasks.css"
+    >
+
+</head>
+
+
+<body>
+
+    <div class="tasks-page">
+
+
+        <!-- =========================================
+             HEADER
+        ========================================== -->
+
+        <header class="tasks-header">
+
+            <div>
+
+                <a
+                    href="dashboard.html"
+                    class="back-btn"
+                >
+                    ← Dashboard
+                </a>
+
+            </div>
+
+
+            <div class="header-title">
+
+                <h1>
+                    Tasks
+                </h1>
+
+                <p>
+                    Complete tasks and earn rewards.
+                </p>
+
+            </div>
+
+
+            <div class="header-balance">
+
+                <span>
+                    Balance
+                </span>
+
+                <strong id="walletBalance">
+                    ₦0.00
+                </strong>
+
+            </div>
+
+        </header>
+
+
+
+        <!-- =========================================
+             MAIN
+        ========================================== -->
+
+        <main class="tasks-container">
+
+
+            <!-- =====================================
+                 PAGE INTRO
+            ====================================== -->
+
+            <section class="tasks-intro">
+
+                <div>
+
+                    <span class="section-label">
+                        EARN REWARDS
+                    </span>
+
+                    <h2>
+                        Available Tasks
+                    </h2>
+
+                    <p>
+                        Complete simple tasks and earn
+                        money directly into your wallet.
+                    </p>
+
+                </div>
+
+            </section>
+
+
+
+            <!-- =====================================
+                 STATS
+            ====================================== -->
+
+            <section class="task-stats">
+
+                <div class="task-stat">
+
+                    <span class="stat-icon">
+                        📋
+                    </span>
+
+                    <div>
+
+                        <strong id="tasksAvailable">
+                            0
+                        </strong>
+
+                        <p>
+                            Available Tasks
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <div class="task-stat">
+
+                    <span class="stat-icon">
+                        ✅
+                    </span>
+
+                    <div>
+
+                        <strong id="tasksCompleted">
+                            0
+                        </strong>
+
+                        <p>
+                            Completed
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <div class="task-stat">
+
+                    <span class="stat-icon">
+                        💰
+                    </span>
+
+                    <div>
+
+                        <strong id="totalEarned">
+                            ₦0.00
+                        </strong>
+
+                        <p>
+                            Total Earned
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+
+            <!-- =====================================
+                 MESSAGE
+            ====================================== -->
+
+            <div
+                id="taskMessage"
+                class="task-message"
+            ></div>
+
+
+
+            <!-- =====================================
+                 TASK LIST
+            ====================================== -->
+
+            <section class="task-list-section">
+
+                <div
+                    id="taskList"
+                    class="task-list"
+                >
+
+                    <div class="loading-task">
+
+                        <div class="loading-spinner"></div>
+
+                        <p>
+                            Loading tasks...
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+
+        </main>
+
+
+
+        <!-- =========================================
+             BOTTOM NAVIGATION
+        ========================================== -->
+
+        <nav class="bottom-nav">
+
+
+            <a
+                href="dashboard.html"
+                class="nav-item"
+            >
+
+                <span>
+                    🏠
+                </span>
+
+                <small>
+                    Home
+                </small>
+
+            </a>
+
+
+            <a
+                href="tasks.html"
+                class="nav-item active"
+            >
+
+                <span>
+                    📋
+                </span>
+
+                <small>
+                    Tasks
+                </small>
+
+            </a>
+
+
+            <a
+                href="deposit.html"
+                class="nav-item"
+            >
+
+                <span>
+                    💳
+                </span>
+
+                <small>
+                    Wallet
+                </small>
+
+            </a>
+
+
+            <a
+                href="dashboard.html"
+                class="nav-item"
+            >
+
+                <span>
+                    👥
+                </span>
+
+                <small>
+                    Refer
+                </small>
+
+            </a>
+
+
+            <a
+                href="dashboard.html"
+                class="nav-item"
+            >
+
+                <span>
+                    👤
+                </span>
+
+                <small>
+                    Profile
+                </small>
+
+            </a>
+
+
+        </nav>
+
+
+    </div>
+
+
+
+    <!-- =========================================
+         JAVASCRIPT
+    ========================================== -->
+
+    <script
+        type="module"
+        src="Js/tasks.js"
+    ></script>
+
+</body>
+
+</html>

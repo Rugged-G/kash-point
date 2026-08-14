@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <meta
+        name="description"
+        content="KashVictor user profile"
+    >
+
+    <title>KashVictor - Profile</title>
+
+    <link
+        rel="stylesheet"
+        href="css/profile.css"
+    >
+
+</head>
+
+
+<body>
+
+    <main class="profile-page">
+
+
+        <!-- =========================================
+             HEADER
+        ========================================== -->
+
+        <header class="profile-header">
+
+            <a
+                href="dashboard.html"
+                class="back-btn"
+            >
+                ← Dashboard
+            </a>
+
+            <div class="logo">
+                Kash<span>Victor</span>
+            </div>
+
+        </header>
+
+
+
+        <!-- =========================================
+             PROFILE INTRO
+        ========================================== -->
+
+        <section class="profile-intro">
+
+            <div
+                class="profile-avatar"
+                id="profileAvatar"
+            >
+                U
+            </div>
+
+            <div>
+
+                <h1 id="profileName">
+                    User
+                </h1>
+
+                <p id="profileEmail">
+                    Loading...
+                </p>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- =========================================
+             ACCOUNT INFORMATION
+        ========================================== -->
+
+        <section class="profile-card">
+
+            <div class="card-heading">
+
+                <h2>
+                    Account Information
+                </h2>
+
+                <p>
+                    Your personal account details
+                </p>
+
+            </div>
+
+
+            <!-- FULL NAME -->
+
+            <div class="info-row">
+
+                <div class="info-icon">
+                    👤
+                </div>
+
+                <div class="info-content">
+
+                    <span>
+                        Full Name
+                    </span>
+
+                    <strong id="fullName">
+                        Loading...
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- EMAIL -->
+
+            <div class="info-row">
+
+                <div class="info-icon">
+                    📧
+                </div>
+
+                <div class="info-content">
+
+                    <span>
+                        Email Address
+                    </span>
+
+                    <strong id="email">
+                        Loading...
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- PHONE -->
+
+            <div class="info-row">
+
+                <div class="info-icon">
+                    📱
+                </div>
+
+                <div class="info-content">
+
+                    <span>
+                        Phone Number
+                    </span>
+
+                    <strong id="phone">
+                        Loading...
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- REFERRAL CODE -->
+
+            <div class="info-row">
+
+                <div class="info-icon">
+                    🎁
+                </div>
+
+                <div class="info-content">
+
+                    <span>
+                        Referral Code
+                    </span>
+
+                    <strong id="referralCode">
+                        Loading...
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- USER ID -->
+
+            <div class="info-row">
+
+                <div class="info-icon">
+                    🔐
+                </div>
+
+                <div class="info-content">
+
+                    <span>
+                        Account ID
+                    </span>
+
+                    <strong
+                        id="accountId"
+                        class="account-id"
+                    >
+                        Loading...
+                    </strong>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- =========================================
+             ACCOUNT STATISTICS
+        ========================================== -->
+
+        <section class="profile-card">
+
+            <div class="card-heading">
+
+                <h2>
+                    Account Statistics
+                </h2>
+
+                <p>
+                    Your KashVictor activity
+                </p>
+
+            </div>
+
+
+            <div class="stats-grid">
+
+
+                <!-- BALANCE -->
+
+                <div class="stat-box">
+
+                    <div class="stat-icon">
+                        💳
+                    </div>
+
+                    <strong id="walletBalance">
+                        ₦0.00
+                    </strong>
+
+                    <span>
+                        Wallet Balance
+                    </span>
+
+                </div>
+
+
+
+                <!-- EARNINGS -->
+
+                <div class="stat-box">
+
+                    <div class="stat-icon">
+                        💰
+                    </div>
+
+                    <strong id="totalEarnings">
+                        ₦0.00
+                    </strong>
+
+                    <span>
+                        Total Earnings
+                    </span>
+
+                </div>
+
+
+
+                <!-- REFERRALS -->
+
+                <div class="stat-box">
+
+                    <div class="stat-icon">
+                        👥
+                    </div>
+
+                    <strong id="totalReferrals">
+                        0
+                    </strong>
+
+                    <span>
+                        Total Referrals
+                    </span>
+
+                </div>
+
+
+
+                <!-- TASKS -->
+
+                <div class="stat-box">
+
+                    <div class="stat-icon">
+                        📋
+                    </div>
+
+                    <strong id="tasksCompleted">
+                        0
+                    </strong>
+
+                    <span>
+                        Tasks Completed
+                    </span>
+
+                </div>
+
+
+
+                <!-- REWARD POINTS -->
+
+                <div class="stat-box">
+
+                    <div class="stat-icon">
+                        ⭐
+                    </div>
+
+                    <strong id="rewardPoints">
+                        0
+                    </strong>
+
+                    <span>
+                        Reward Points
+                    </span>
+
+                </div>
+
+
+
+                <!-- WITHDRAWALS -->
+
+                <div class="stat-box">
+
+                    <div class="stat-icon">
+                        💸
+                    </div>
+
+                    <strong id="totalWithdrawals">
+                        ₦0.00
+                    </strong>
+
+                    <span>
+                        Total Withdrawals
+                    </span>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- =========================================
+             QUICK LINKS
+        ========================================== -->
+
+        <section class="profile-card">
+
+            <div class="card-heading">
+
+                <h2>
+                    Quick Links
+                </h2>
+
+            </div>
+
+
+            <div class="quick-links">
+
+
+                <a
+                    href="deposit.html"
+                    class="quick-link"
+                >
+
+                    <span>
+                        💳
+                    </span>
+
+                    <div>
+
+                        <strong>
+                            Deposit
+                        </strong>
+
+                        <small>
+                            Add money to your wallet
+                        </small>
+
+                    </div>
+
+                    <b>
+                        →
+                    </b>
+
+                </a>
+
+
+
+                <a
+                    href="withdrawal.html"
+                    class="quick-link"
+                >
+
+                    <span>
+                        💸
+                    </span>
+
+                    <div>
+
+                        <strong>
+                            Withdraw
+                        </strong>
+
+                        <small>
+                            Withdraw your available balance
+                        </small>
+
+                    </div>
+
+                    <b>
+                        →
+                    </b>
+
+                </a>
+
+
+
+                <a
+                    href="refer.html"
+                    class="quick-link"
+                >
+
+                    <span>
+                        👥
+                    </span>
+
+                    <div>
+
+                        <strong>
+                            Refer & Earn
+                        </strong>
+
+                        <small>
+                            Invite friends and earn ₦500
+                        </small>
+
+                    </div>
+
+                    <b>
+                        →
+                    </b>
+
+                </a>
+
+
+
+                <a
+                    href="tasks.html"
+                    class="quick-link"
+                >
+
+                    <span>
+                        📋
+                    </span>
+
+                    <div>
+
+                        <strong>
+                            Tasks
+                        </strong>
+
+                        <small>
+                            Complete tasks and earn rewards
+                        </small>
+
+                    </div>
+
+                    <b>
+                        →
+                    </b>
+
+                </a>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- =========================================
+             LOGOUT
+        ========================================== -->
+
+        <button
+            type="button"
+            id="logoutBtn"
+            class="logout-btn"
+        >
+            Logout
+        </button>
+
+
+        <a
+            href="dashboard.html"
+            class="dashboard-btn"
+        >
+            Back to Dashboard
+        </a>
+
+
+        <p class="copyright">
+            © 2026 KashVictor. All rights reserved.
+        </p>
+
+    </main>
+
+
+
+    <!-- =========================================
+         JAVASCRIPT
+    ========================================== -->
+
+    <script
+        type="module"
+        src="Js/profile.js"
+    ></script>
+
+</body>
+
+</html>

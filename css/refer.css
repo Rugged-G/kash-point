@@ -1,0 +1,473 @@
+/* =====================================================
+   KASHVICTOR - REFER PAGE
+===================================================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: #f4f6fa;
+    color: #111827;
+}
+
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+
+button {
+    font-family: inherit;
+    cursor: pointer;
+}
+
+
+/* =====================================================
+   PAGE
+===================================================== */
+
+.refer-page {
+    width: 100%;
+    max-width: 950px;
+    margin: 0 auto;
+    padding: 25px 40px 60px;
+}
+
+
+/* =====================================================
+   HEADER
+===================================================== */
+
+.refer-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 45px;
+}
+
+
+.logo {
+    font-size: 25px;
+    font-weight: 800;
+    color: #111827;
+}
+
+
+.logo span {
+    color: #2864e8;
+}
+
+
+.back-btn {
+    color: #2864e8;
+    font-weight: 700;
+    font-size: 15px;
+}
+
+
+/* =====================================================
+   INTRO
+===================================================== */
+
+.refer-intro {
+    margin-bottom: 30px;
+}
+
+
+.intro-label {
+    display: inline-block;
+    margin-bottom: 12px;
+    color: #2864e8;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+}
+
+
+.refer-intro h1 {
+    font-size: 42px;
+    line-height: 1.15;
+    margin-bottom: 15px;
+}
+
+
+.refer-intro h1 span {
+    color: #2864e8;
+}
+
+
+.refer-intro p {
+    max-width: 650px;
+    color: #64748b;
+    font-size: 16px;
+    line-height: 1.7;
+}
+
+
+/* =====================================================
+   STATS
+===================================================== */
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+
+.stat-card {
+    background: #ffffff;
+    border-radius: 20px;
+    padding: 25px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.05);
+}
+
+
+.stat-icon {
+    width: 55px;
+    height: 55px;
+    border-radius: 15px;
+    background: #edf4ff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 25px;
+}
+
+
+.stat-card h2 {
+    font-size: 26px;
+    margin-bottom: 5px;
+}
+
+
+.stat-card p {
+    color: #64748b;
+    font-size: 14px;
+}
+
+
+/* =====================================================
+   CODE CARD
+===================================================== */
+
+.code-card {
+    background: #2864e8;
+    color: #ffffff;
+    border-radius: 24px;
+    padding: 35px;
+    margin-bottom: 30px;
+    box-shadow: 0 15px 35px rgba(40, 100, 232, 0.2);
+}
+
+
+.card-label {
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    opacity: 0.8;
+}
+
+
+.code-card h2 {
+    font-size: 40px;
+    letter-spacing: 2px;
+    margin: 12px 0 5px;
+}
+
+
+.code-card p {
+    opacity: 0.9;
+    margin-bottom: 25px;
+}
+
+
+.code-actions {
+    display: flex;
+    gap: 12px;
+}
+
+
+.primary-btn,
+.secondary-btn {
+    border: none;
+    padding: 14px 25px;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 15px;
+}
+
+
+.primary-btn {
+    background: #ffffff;
+    color: #2864e8;
+}
+
+
+.secondary-btn {
+    background: rgba(255, 255, 255, 0.15);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+
+.primary-btn:hover,
+.secondary-btn:hover {
+    opacity: 0.9;
+}
+
+
+/* =====================================================
+   HOW IT WORKS
+===================================================== */
+
+.how-section {
+    background: #ffffff;
+    border-radius: 22px;
+    padding: 30px;
+    margin-bottom: 30px;
+}
+
+
+.how-section > h2 {
+    font-size: 22px;
+    margin-bottom: 25px;
+}
+
+
+.steps {
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+}
+
+
+.step {
+    display: flex;
+    gap: 18px;
+    align-items: flex-start;
+}
+
+
+.step-number {
+    min-width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: #2864e8;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+}
+
+
+.step h3 {
+    font-size: 16px;
+    margin-bottom: 5px;
+}
+
+
+.step p {
+    color: #64748b;
+    line-height: 1.6;
+    font-size: 14px;
+}
+
+
+/* =====================================================
+   HISTORY
+===================================================== */
+
+.history-section {
+    background: #ffffff;
+    border-radius: 22px;
+    padding: 30px;
+    margin-bottom: 30px;
+}
+
+
+.section-heading {
+    margin-bottom: 20px;
+}
+
+
+.section-heading h2 {
+    font-size: 22px;
+    margin-bottom: 5px;
+}
+
+
+.section-heading p {
+    color: #64748b;
+    font-size: 14px;
+}
+
+
+.referral-history {
+    min-height: 130px;
+}
+
+
+.empty-history {
+    min-height: 130px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: #64748b;
+}
+
+
+.empty-icon {
+    font-size: 30px;
+    margin-bottom: 10px;
+}
+
+
+.empty-history p {
+    font-weight: 700;
+    color: #334155;
+    margin-bottom: 5px;
+}
+
+
+.empty-history span {
+    font-size: 13px;
+}
+
+
+/* =====================================================
+   REFERRAL ITEM
+===================================================== */
+
+.referral-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 0;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+
+.referral-item:last-child {
+    border-bottom: none;
+}
+
+
+.referral-user {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+
+.referral-avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: #edf4ff;
+    color: #2864e8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+}
+
+
+.referral-user h4 {
+    margin-bottom: 4px;
+}
+
+
+.referral-user p {
+    font-size: 12px;
+    color: #64748b;
+}
+
+
+.referral-reward {
+    color: #16a34a;
+    font-weight: 800;
+}
+
+
+/* =====================================================
+   DASHBOARD BUTTON
+===================================================== */
+
+.dashboard-btn {
+    display: block;
+    text-align: center;
+    background: #111827;
+    color: #ffffff;
+    padding: 15px;
+    border-radius: 13px;
+    font-weight: 700;
+}
+
+
+/* =====================================================
+   MOBILE
+===================================================== */
+
+@media (max-width: 700px) {
+
+    .refer-page {
+        padding: 20px 18px 45px;
+    }
+
+
+    .refer-header {
+        margin-bottom: 35px;
+    }
+
+
+    .refer-intro h1 {
+        font-size: 32px;
+    }
+
+
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+
+    .code-card {
+        padding: 25px;
+    }
+
+
+    .code-card h2 {
+        font-size: 31px;
+    }
+
+
+    .code-actions {
+        flex-direction: column;
+    }
+
+
+    .primary-btn,
+    .secondary-btn {
+        width: 100%;
+    }
+
+
+    .how-section,
+    .history-section {
+        padding: 22px;
+    }
+
+}
