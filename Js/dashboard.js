@@ -1,13 +1,3 @@
-/* =====================================================
-   KASHPOINT - DASHBOARD JAVASCRIPT
-   FIREBASE VERSION
-===================================================== */
-
-
-/* =====================================================
-   FIREBASE IMPORTS
-===================================================== */
-
 import {
     auth,
     db
@@ -80,8 +70,27 @@ const logoutBtn =
 
 function formatMoney(amount) {
 
+    /*
+       IMPORTANT:
+
+       Using ?? 0 means:
+
+       If balance is 0:
+       → ₦0.00
+
+       If balance is 5000:
+       → ₦5,000.00
+
+       If balance doesn't exist:
+       → ₦0.00
+    */
+
+    const numericAmount =
+        Number(amount ?? 0);
+
+
     return "₦" +
-        Number(amount || 0).toLocaleString(
+        numericAmount.toLocaleString(
             "en-NG",
             {
                 minimumFractionDigits: 2,
@@ -98,8 +107,9 @@ function formatMoney(amount) {
 
 function displayUserData(user) {
 
+
     /* =========================================
-       NAME
+       USER NAME
     ========================================== */
 
     if (userName) {
@@ -111,7 +121,7 @@ function displayUserData(user) {
 
 
     /* =========================================
-       AVATAR
+       USER AVATAR
     ========================================== */
 
     if (userAvatar) {
@@ -134,9 +144,26 @@ function displayUserData(user) {
 
     if (walletBalance) {
 
+        /*
+           FIX:
+
+           OLD:
+
+           user.walletBalance || 1000
+
+           That caused ₦1,000 to appear whenever
+           the actual wallet balance was ₦0.
+
+           NEW:
+
+           user.walletBalance ?? 0
+
+           This allows a genuine zero balance.
+        */
+
         walletBalance.textContent =
             formatMoney(
-                user.walletBalance || 1000
+                user.walletBalance ?? 0
             );
 
     }
@@ -150,7 +177,7 @@ function displayUserData(user) {
 
         earnings.textContent =
             formatMoney(
-                user.totalEarnings
+                user.totalEarnings ?? 0
             );
 
     }
@@ -163,7 +190,7 @@ function displayUserData(user) {
     if (referrals) {
 
         referrals.textContent =
-            user.totalReferrals || 0;
+            user.totalReferrals ?? 0;
 
     }
 
@@ -175,7 +202,7 @@ function displayUserData(user) {
     if (tasksCompleted) {
 
         tasksCompleted.textContent =
-            user.tasksCompleted || 0;
+            user.tasksCompleted ?? 0;
 
     }
 
@@ -187,7 +214,7 @@ function displayUserData(user) {
     if (rewardPoints) {
 
         rewardPoints.textContent =
-            user.rewardPoints || 0;
+            user.rewardPoints ?? 0;
 
     }
 
@@ -214,8 +241,9 @@ onAuthStateChanged(
     auth,
     async function (firebaseUser) {
 
+
         /* =============================================
-           USER IS NOT LOGGED IN
+           USER NOT LOGGED IN
         ============================================== */
 
         if (!firebaseUser) {
@@ -229,12 +257,13 @@ onAuthStateChanged(
 
 
         console.log(
-            "Firebase user logged in:",
+            "KashVictor Firebase user logged in:",
             firebaseUser.uid
         );
 
 
         try {
+
 
             /* =========================================
                GET USER DOCUMENT
@@ -267,7 +296,9 @@ onAuthStateChanged(
                 );
 
 
-                await signOut(auth);
+                await signOut(
+                    auth
+                );
 
 
                 window.location.href =
@@ -288,13 +319,13 @@ onAuthStateChanged(
 
 
             console.log(
-                "User data:",
+                "KashVictor user data:",
                 user
             );
 
 
             /* =========================================
-               DISPLAY USER
+               DISPLAY USER DATA
             ========================================== */
 
             displayUserData(
@@ -330,13 +361,17 @@ if (copyReferral) {
         "click",
         async function () {
 
+
             const code =
                 referralCode
                     ? referralCode.textContent
                     : "";
 
 
-            if (!code || code === "N/A") {
+            if (
+                !code ||
+                code === "N/A"
+            ) {
 
                 return;
 
@@ -366,6 +401,12 @@ if (copyReferral) {
 
 
             } catch (error) {
+
+                console.error(
+                    "Copy referral code error:",
+                    error
+                );
+
 
                 alert(
                     "Your referral code is: " +
@@ -397,7 +438,10 @@ if (shareBtn) {
                     : "";
 
 
-            if (!code || code === "N/A") {
+            if (
+                !code ||
+                code === "N/A"
+            ) {
 
                 alert(
                     "Your referral code is not available yet."
@@ -420,11 +464,13 @@ if (shareBtn) {
                         "register.html"
                     ) +
                 "?ref=" +
-                encodeURIComponent(code);
+                encodeURIComponent(
+                    code
+                );
 
 
             const shareText =
-                "Join me on KashPoint and get ₦1,000 welcome bonus! Use my referral link:\n\n" +
+                "Join me on KashVictor and get ₦1,000 welcome bonus! Use my referral link:\n\n" +
                 registrationURL;
 
 
@@ -432,22 +478,29 @@ if (shareBtn) {
                NATIVE SHARE
             ========================================== */
 
-            if (navigator.share) {
+            if (
+                navigator.share
+            ) {
 
                 try {
 
                     await navigator.share({
 
                         title:
-                            "Join KashPoint",
+                            "Join KashVictor",
 
                         text:
                             shareText
 
-                    });
+                    );
 
 
                 } catch (error) {
+
+                    /*
+                       The user may have cancelled
+                       the share window.
+                    */
 
                     console.log(
                         "Share cancelled."
@@ -487,6 +540,12 @@ if (shareBtn) {
 
 
                 } catch (error) {
+
+                    console.error(
+                        "Share error:",
+                        error
+                    );
+
 
                     alert(
                         shareText
@@ -562,5 +621,5 @@ if (logoutBtn) {
 ===================================================== */
 
 console.log(
-    "KashPoint Firebase dashboard loaded successfully."
+    "KashVictor Firebase dashboard loaded successfully."
 );
