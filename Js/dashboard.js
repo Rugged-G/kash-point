@@ -1,3 +1,9 @@
+/* =====================================================
+   KASHVICTOR - DASHBOARD JAVASCRIPT
+   FIREBASE VERSION
+   FAST DISPLAY + REAL-TIME FIRESTORE
+===================================================== */
+
 import {
     auth,
     db
@@ -12,8 +18,9 @@ import {
 
 import {
     doc,
-    getDoc
+    onSnapshot
 } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
+
 
 
 /* =====================================================
@@ -64,26 +71,30 @@ const logoutBtn =
     document.getElementById("logoutBtn");
 
 
+
+/* =====================================================
+   FIRESTORE LISTENER
+===================================================== */
+
+let unsubscribeUser = null;
+
+
+
+/* =====================================================
+   CONSOLE
+===================================================== */
+
+console.log(
+    "KashVictor fast dashboard started."
+);
+
+
+
 /* =====================================================
    FORMAT MONEY
 ===================================================== */
 
 function formatMoney(amount) {
-
-    /*
-       IMPORTANT:
-
-       Using ?? 0 means:
-
-       If balance is 0:
-       → ₦0.00
-
-       If balance is 5000:
-       → ₦5,000.00
-
-       If balance doesn't exist:
-       → ₦0.00
-    */
 
     const numericAmount =
         Number(amount ?? 0);
@@ -101,15 +112,21 @@ function formatMoney(amount) {
 }
 
 
+
 /* =====================================================
    DISPLAY USER DATA
 ===================================================== */
 
 function displayUserData(user) {
 
+    console.log(
+        "Displaying dashboard data:",
+        user
+    );
+
 
     /* =========================================
-       USER NAME
+       FULL NAME
     ========================================== */
 
     if (userName) {
@@ -120,14 +137,18 @@ function displayUserData(user) {
     }
 
 
+
     /* =========================================
-       USER AVATAR
+       AVATAR
     ========================================== */
 
     if (userAvatar) {
 
         const firstLetter =
-            (user.fullname || "U")
+            (
+                user.fullname ||
+                "U"
+            )
                 .charAt(0)
                 .toUpperCase();
 
@@ -138,28 +159,12 @@ function displayUserData(user) {
     }
 
 
+
     /* =========================================
        WALLET BALANCE
     ========================================== */
 
     if (walletBalance) {
-
-        /*
-           FIX:
-
-           OLD:
-
-           user.walletBalance || 1000
-
-           That caused ₦1,000 to appear whenever
-           the actual wallet balance was ₦0.
-
-           NEW:
-
-           user.walletBalance ?? 0
-
-           This allows a genuine zero balance.
-        */
 
         walletBalance.textContent =
             formatMoney(
@@ -167,6 +172,7 @@ function displayUserData(user) {
             );
 
     }
+
 
 
     /* =========================================
@@ -183,6 +189,7 @@ function displayUserData(user) {
     }
 
 
+
     /* =========================================
        TOTAL REFERRALS
     ========================================== */
@@ -190,9 +197,12 @@ function displayUserData(user) {
     if (referrals) {
 
         referrals.textContent =
-            user.totalReferrals ?? 0;
+            String(
+                user.totalReferrals ?? 0
+            );
 
     }
+
 
 
     /* =========================================
@@ -202,9 +212,12 @@ function displayUserData(user) {
     if (tasksCompleted) {
 
         tasksCompleted.textContent =
-            user.tasksCompleted ?? 0;
+            String(
+                user.tasksCompleted ?? 0
+            );
 
     }
+
 
 
     /* =========================================
@@ -214,9 +227,12 @@ function displayUserData(user) {
     if (rewardPoints) {
 
         rewardPoints.textContent =
-            user.rewardPoints ?? 0;
+            String(
+                user.rewardPoints ?? 0
+            );
 
     }
+
 
 
     /* =========================================
@@ -230,16 +246,119 @@ function displayUserData(user) {
 
     }
 
+
+
+    console.log(
+        "Dashboard data displayed."
+    );
+
 }
 
 
+
 /* =====================================================
-   CHECK FIREBASE LOGIN
+   CACHE USER DATA
+===================================================== */
+
+function saveUserCache(
+    uid,
+    user
+) {
+
+    try {
+
+        localStorage.setItem(
+            "kashvictor_user_" + uid,
+            JSON.stringify(user)
+        );
+
+
+        console.log(
+            "Dashboard data cached."
+        );
+
+    } catch (error) {
+
+        console.warn(
+            "Unable to cache dashboard data:",
+            error
+        );
+
+    }
+
+}
+
+
+
+/* =====================================================
+   LOAD CACHED USER DATA
+===================================================== */
+
+function loadUserCache(uid) {
+
+    try {
+
+        const cachedData =
+            localStorage.getItem(
+                "kashvictor_user_" + uid
+            );
+
+
+        if (!cachedData) {
+
+            console.log(
+                "No cached dashboard data found."
+            );
+
+            return null;
+
+        }
+
+
+        const user =
+            JSON.parse(
+                cachedData
+            );
+
+
+        console.log(
+            "Cached dashboard data found:",
+            user
+        );
+
+
+        return user;
+
+
+    } catch (error) {
+
+        console.warn(
+            "Unable to read dashboard cache:",
+            error
+        );
+
+
+        return null;
+
+    }
+
+}
+
+
+
+/* =====================================================
+   FIREBASE AUTH STATE
 ===================================================== */
 
 onAuthStateChanged(
     auth,
-    async function (firebaseUser) {
+    function (firebaseUser) {
+
+        console.log(
+            "Firebase Auth state:",
+            firebaseUser
+        );
+
 
 
         /* =============================================
@@ -248,107 +367,258 @@ onAuthStateChanged(
 
         if (!firebaseUser) {
 
+            console.log(
+                "No Firebase user found."
+            );
+
+
+            if (unsubscribeUser) {
+
+                unsubscribeUser();
+
+                unsubscribeUser =
+                    null;
+
+            }
+
+
             window.location.href =
                 "login.html";
+
 
             return;
 
         }
 
 
+
+        /* =============================================
+           USER IS LOGGED IN
+        ============================================== */
+
         console.log(
-            "KashVictor Firebase user logged in:",
+            "Logged-in Firebase UID:",
             firebaseUser.uid
         );
 
 
-        try {
+        console.log(
+            "Logged-in Firebase email:",
+            firebaseUser.email
+        );
 
 
-            /* =========================================
-               GET USER DOCUMENT
-            ========================================== */
 
-            const userRef =
-                doc(
-                    db,
-                    "users",
-                    firebaseUser.uid
-                );
+        /* =============================================
+           DISPLAY CACHED DATA IMMEDIATELY
+        ============================================== */
 
-
-            const userSnapshot =
-                await getDoc(
-                    userRef
-                );
-
-
-            /* =========================================
-               USER DOCUMENT DOES NOT EXIST
-            ========================================== */
-
-            if (
-                !userSnapshot.exists()
-            ) {
-
-                console.error(
-                    "User document was not found in Firestore."
-                );
-
-
-                await signOut(
-                    auth
-                );
-
-
-                window.location.href =
-                    "login.html";
-
-
-                return;
-
-            }
-
-
-            /* =========================================
-               GET USER DATA
-            ========================================== */
-
-            const user =
-                userSnapshot.data();
-
-
-            console.log(
-                "KashVictor user data:",
-                user
+        const cachedUser =
+            loadUserCache(
+                firebaseUser.uid
             );
 
 
-            /* =========================================
-               DISPLAY USER DATA
-            ========================================== */
+        if (cachedUser) {
 
             displayUserData(
-                user
-            );
-
-
-        } catch (error) {
-
-            console.error(
-                "Unable to load dashboard:",
-                error
-            );
-
-
-            alert(
-                "Unable to load your account information. Please try again."
+                cachedUser
             );
 
         }
 
+
+
+        /* =============================================
+           STOP PREVIOUS LISTENER
+        ============================================== */
+
+        if (unsubscribeUser) {
+
+            unsubscribeUser();
+
+            unsubscribeUser =
+                null;
+
+        }
+
+
+
+        /* =============================================
+           FIRESTORE USER DOCUMENT
+        ============================================== */
+
+        const userRef =
+            doc(
+                db,
+                "users",
+                firebaseUser.uid
+            );
+
+
+        console.log(
+            "Starting real-time listener:",
+            "users/" + firebaseUser.uid
+        );
+
+
+
+        /* =============================================
+           REAL-TIME FIRESTORE LISTENER
+        ============================================== */
+
+        unsubscribeUser =
+            onSnapshot(
+
+                userRef,
+
+
+                function (userSnapshot) {
+
+                    console.log(
+                        "Firestore dashboard update received."
+                    );
+
+
+
+                    /* =================================
+                       USER DOCUMENT DOES NOT EXIST
+                    ================================== */
+
+                    if (
+                        !userSnapshot.exists()
+                    ) {
+
+                        console.error(
+                            "Firestore user document does not exist:",
+                            "users/" + firebaseUser.uid
+                        );
+
+
+                        if (userName) {
+
+                            userName.textContent =
+                                "Account not found";
+
+                        }
+
+
+                        if (walletBalance) {
+
+                            walletBalance.textContent =
+                                "₦0.00";
+
+                        }
+
+
+                        if (referralCode) {
+
+                            referralCode.textContent =
+                                "N/A";
+
+                        }
+
+
+                        return;
+
+                    }
+
+
+
+                    /* =================================
+                       GET FRESH DATA
+                    ================================== */
+
+                    const userData =
+                        userSnapshot.data();
+
+
+                    console.log(
+                        "Fresh Firestore user data:",
+                        userData
+                    );
+
+
+
+                    /* =================================
+                       DISPLAY FRESH DATA
+                    ================================== */
+
+                    displayUserData(
+                        userData
+                    );
+
+
+
+                    /* =================================
+                       UPDATE CACHE
+                    ================================== */
+
+                    saveUserCache(
+                        firebaseUser.uid,
+                        userData
+                    );
+
+                },
+
+
+                function (error) {
+
+                    console.error(
+                        "REAL-TIME FIRESTORE ERROR:",
+                        error
+                    );
+
+
+                    console.error(
+                        "Error code:",
+                        error.code
+                    );
+
+
+                    console.error(
+                        "Error message:",
+                        error.message
+                    );
+
+
+                    /*
+                       IMPORTANT:
+
+                       We DON'T erase the cached
+                       dashboard if Firebase temporarily
+                       fails.
+
+                       The customer can still see their
+                       last known information.
+                    */
+
+                    if (!cachedUser) {
+
+                        if (userName) {
+
+                            userName.textContent =
+                                "Unable to load";
+
+                        }
+
+
+                        if (walletBalance) {
+
+                            walletBalance.textContent =
+                                "₦0.00";
+
+                        }
+
+                    }
+
+                }
+
+            );
+
     }
 );
+
 
 
 /* =====================================================
@@ -361,7 +631,6 @@ if (copyReferral) {
         "click",
         async function () {
 
-
             const code =
                 referralCode
                     ? referralCode.textContent
@@ -372,6 +641,10 @@ if (copyReferral) {
                 !code ||
                 code === "N/A"
             ) {
+
+                alert(
+                    "Referral code is not available."
+                );
 
                 return;
 
@@ -403,7 +676,7 @@ if (copyReferral) {
             } catch (error) {
 
                 console.error(
-                    "Copy referral code error:",
+                    "Copy referral error:",
                     error
                 );
 
@@ -421,6 +694,7 @@ if (copyReferral) {
 }
 
 
+
 /* =====================================================
    SHARE REFERRAL CODE
 ===================================================== */
@@ -430,7 +704,6 @@ if (shareBtn) {
     shareBtn.addEventListener(
         "click",
         async function () {
-
 
             const code =
                 referralCode
@@ -444,12 +717,13 @@ if (shareBtn) {
             ) {
 
                 alert(
-                    "Your referral code is not available yet."
+                    "Your referral code is not available."
                 );
 
                 return;
 
             }
+
 
 
             /* =========================================
@@ -469,9 +743,11 @@ if (shareBtn) {
                 );
 
 
+
             const shareText =
-                "Join me on KashVictor and get ₦1,000 welcome bonus! Use my referral link:\n\n" +
+                "Join me on KashVictor and get ₦1,000 welcome bonus!\n\n" +
                 registrationURL;
+
 
 
             /* =========================================
@@ -492,14 +768,13 @@ if (shareBtn) {
                         text:
                             shareText
 
-                    );
-
+                    });
 
                 } catch (error) {
 
                     /*
-                       The user may have cancelled
-                       the share window.
+                       User cancelled the
+                       share window.
                     */
 
                     console.log(
@@ -509,6 +784,7 @@ if (shareBtn) {
                 }
 
             }
+
 
 
             /* =========================================
@@ -561,6 +837,7 @@ if (shareBtn) {
 }
 
 
+
 /* =====================================================
    LOGOUT
 ===================================================== */
@@ -570,7 +847,6 @@ if (logoutBtn) {
     logoutBtn.addEventListener(
         "click",
         async function () {
-
 
             const confirmLogout =
                 confirm(
@@ -587,10 +863,32 @@ if (logoutBtn) {
 
             try {
 
+                /* =====================================
+                   STOP FIRESTORE LISTENER
+                ====================================== */
+
+                if (unsubscribeUser) {
+
+                    unsubscribeUser();
+
+                    unsubscribeUser =
+                        null;
+
+                }
+
+
+                /* =====================================
+                   SIGN OUT
+                ====================================== */
+
                 await signOut(
                     auth
                 );
 
+
+                /* =====================================
+                   REDIRECT
+                ====================================== */
 
                 window.location.href =
                     "login.html";
@@ -616,10 +914,11 @@ if (logoutBtn) {
 }
 
 
+
 /* =====================================================
-   CONSOLE
+   FINISHED
 ===================================================== */
 
 console.log(
-    "KashVictor Firebase dashboard loaded successfully."
+    "KashVictor fast dashboard loaded completely."
 );
