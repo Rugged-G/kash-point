@@ -1,7 +1,7 @@
 /* =====================================================
    KASHVICTOR - DASHBOARD JAVASCRIPT
    FIREBASE VERSION
-   FAST DISPLAY + REAL-TIME FIRESTORE
+   USER DATA + REAL-TIME ACTIVITIES
 ===================================================== */
 
 import {
@@ -9,85 +9,69 @@ import {
     db
 } from "./firebase.js";
 
-
 import {
     onAuthStateChanged,
     signOut
 } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js";
 
-
 import {
     doc,
-    onSnapshot
+    onSnapshot,
+    collection,
+    query,
+    orderBy,
+    limit
 } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
 
 
-
 /* =====================================================
-   GET DASHBOARD ELEMENTS
+   DASHBOARD ELEMENTS
 ===================================================== */
 
 const userName =
     document.getElementById("userName");
 
-
 const userAvatar =
     document.getElementById("userAvatar");
-
 
 const walletBalance =
     document.getElementById("walletBalance");
 
-
 const earnings =
     document.getElementById("earnings");
-
 
 const referrals =
     document.getElementById("referrals");
 
-
 const tasksCompleted =
     document.getElementById("tasksCompleted");
-
 
 const rewardPoints =
     document.getElementById("rewardPoints");
 
-
 const referralCode =
     document.getElementById("referralCode");
-
 
 const copyReferral =
     document.getElementById("copyReferral");
 
-
 const shareBtn =
     document.getElementById("shareBtn");
-
 
 const logoutBtn =
     document.getElementById("logoutBtn");
 
+const activityList =
+    document.getElementById("activityList");
 
 
 /* =====================================================
-   FIRESTORE LISTENER
+   LISTENERS
 ===================================================== */
 
 let unsubscribeUser = null;
 
-
-
-/* =====================================================
-   CONSOLE
-===================================================== */
-
-console.log(
-    "KashVictor fast dashboard started."
-);
-
+let unsubscribeActivities = null;
 
 
 /* =====================================================
@@ -98,7 +82,6 @@ function formatMoney(amount) {
 
     const numericAmount =
         Number(amount ?? 0);
-
 
     return "₦" +
         numericAmount.toLocaleString(
@@ -112,22 +95,127 @@ function formatMoney(amount) {
 }
 
 
+/* =====================================================
+   FORMAT ACTIVITY AMOUNT
+===================================================== */
+
+function formatActivityAmount(
+    amount,
+    direction
+) {
+
+    const numericAmount =
+        Number(amount || 0);
+
+    if (direction === "debit") {
+
+        return "-" +
+            formatMoney(
+                numericAmount
+            );
+
+    }
+
+    return "+" +
+        formatMoney(
+            numericAmount
+        );
+
+}
+
+
+/* =====================================================
+   ACTIVITY DATE
+===================================================== */
+
+function formatActivityDate(
+    timestamp
+) {
+
+    if (
+        timestamp &&
+        typeof timestamp.toDate === "function"
+    ) {
+
+        return timestamp
+            .toDate()
+            .toLocaleString(
+                "en-NG",
+                {
+                    dateStyle: "medium",
+                    timeStyle: "short"
+                }
+            );
+
+    }
+
+    return "Date unavailable";
+
+}
+
+
+/* =====================================================
+   ACTIVITY ICON
+===================================================== */
+
+function getActivityIcon(type) {
+
+    switch (type) {
+
+        case "welcome":
+            return "🎁";
+
+        case "referral":
+            return "👥";
+
+        case "deposit":
+            return "💰";
+
+        case "withdrawal":
+            return "💸";
+
+        case "task":
+            return "📋";
+
+        case "reward":
+            return "⭐";
+
+        case "bonus":
+            return "🎉";
+
+        case "adjustment":
+            return "🔄";
+
+        default:
+            return "💰";
+
+    }
+
+}
+
+
+/* =====================================================
+   ACTIVITY CLASS
+===================================================== */
+
+function getActivityClass(direction) {
+
+    if (direction === "debit") {
+
+        return "debit";
+
+    }
+
+    return "success";
+
+}
+
 
 /* =====================================================
    DISPLAY USER DATA
 ===================================================== */
 
 function displayUserData(user) {
-
-    console.log(
-        "Displaying dashboard data:",
-        user
-    );
-
-
-    /* =========================================
-       FULL NAME
-    ========================================== */
 
     if (userName) {
 
@@ -136,11 +224,6 @@ function displayUserData(user) {
 
     }
 
-
-
-    /* =========================================
-       AVATAR
-    ========================================== */
 
     if (userAvatar) {
 
@@ -152,17 +235,11 @@ function displayUserData(user) {
                 .charAt(0)
                 .toUpperCase();
 
-
         userAvatar.textContent =
             firstLetter;
 
     }
 
-
-
-    /* =========================================
-       WALLET BALANCE
-    ========================================== */
 
     if (walletBalance) {
 
@@ -174,11 +251,6 @@ function displayUserData(user) {
     }
 
 
-
-    /* =========================================
-       TOTAL EARNINGS
-    ========================================== */
-
     if (earnings) {
 
         earnings.textContent =
@@ -188,11 +260,6 @@ function displayUserData(user) {
 
     }
 
-
-
-    /* =========================================
-       TOTAL REFERRALS
-    ========================================== */
 
     if (referrals) {
 
@@ -204,11 +271,6 @@ function displayUserData(user) {
     }
 
 
-
-    /* =========================================
-       TASKS COMPLETED
-    ========================================== */
-
     if (tasksCompleted) {
 
         tasksCompleted.textContent =
@@ -218,11 +280,6 @@ function displayUserData(user) {
 
     }
 
-
-
-    /* =========================================
-       REWARD POINTS
-    ========================================== */
 
     if (rewardPoints) {
 
@@ -234,11 +291,6 @@ function displayUserData(user) {
     }
 
 
-
-    /* =========================================
-       REFERRAL CODE
-    ========================================== */
-
     if (referralCode) {
 
         referralCode.textContent =
@@ -246,14 +298,7 @@ function displayUserData(user) {
 
     }
 
-
-
-    console.log(
-        "Dashboard data displayed."
-    );
-
 }
-
 
 
 /* =====================================================
@@ -272,15 +317,10 @@ function saveUserCache(
             JSON.stringify(user)
         );
 
-
-        console.log(
-            "Dashboard data cached."
-        );
-
     } catch (error) {
 
         console.warn(
-            "Unable to cache dashboard data:",
+            "Unable to cache user data:",
             error
         );
 
@@ -289,9 +329,8 @@ function saveUserCache(
 }
 
 
-
 /* =====================================================
-   LOAD CACHED USER DATA
+   LOAD CACHE
 ===================================================== */
 
 function loadUserCache(uid) {
@@ -303,40 +342,22 @@ function loadUserCache(uid) {
                 "kashvictor_user_" + uid
             );
 
-
         if (!cachedData) {
-
-            console.log(
-                "No cached dashboard data found."
-            );
 
             return null;
 
         }
 
-
-        const user =
-            JSON.parse(
-                cachedData
-            );
-
-
-        console.log(
-            "Cached dashboard data found:",
-            user
+        return JSON.parse(
+            cachedData
         );
-
-
-        return user;
-
 
     } catch (error) {
 
         console.warn(
-            "Unable to read dashboard cache:",
+            "Unable to load cache:",
             error
         );
-
 
         return null;
 
@@ -345,32 +366,287 @@ function loadUserCache(uid) {
 }
 
 
+/* =====================================================
+   RENDER RECENT ACTIVITIES
+===================================================== */
+
+function renderActivities(
+    snapshot
+) {
+
+    if (!activityList) {
+
+        return;
+
+    }
+
+
+    if (snapshot.empty) {
+
+        activityList.innerHTML = `
+
+            <div class="activity-empty">
+
+                <div class="activity-empty-icon">
+                    📭
+                </div>
+
+                <h4>
+                    No recent activity
+                </h4>
+
+                <p>
+                    Your rewards and transactions
+                    will appear here.
+                </p>
+
+            </div>
+
+        `;
+
+        return;
+
+    }
+
+
+    activityList.innerHTML = "";
+
+
+    snapshot.forEach(
+        function (activityDoc) {
+
+            const activity =
+                activityDoc.data();
+
+
+            const title =
+                activity.title ||
+                "Activity";
+
+
+            const description =
+                activity.description ||
+                "Account activity";
+
+
+            const type =
+                activity.type ||
+                "default";
+
+
+            const direction =
+                activity.direction ||
+                "credit";
+
+
+            const icon =
+                activity.icon ||
+                getActivityIcon(
+                    type
+                );
+
+
+            const item =
+                document.createElement(
+                    "div"
+                );
+
+
+            item.className =
+                "activity-item";
+
+
+            const amount =
+                activity.amount !== undefined &&
+                activity.amount !== null
+
+                    ?
+
+                formatActivityAmount(
+                    activity.amount,
+                    direction
+                )
+
+                    :
+
+                "";
+
+
+            const amountClass =
+                direction === "debit"
+                    ? "debit-amount"
+                    : "credit-amount";
+
+
+            const date =
+                formatActivityDate(
+                    activity.createdAt
+                );
+
+
+            item.innerHTML = `
+
+                <div class="activity-icon ${getActivityClass(direction)}">
+                    ${icon}
+                </div>
+
+                <div class="activity-details">
+
+                    <h4>
+                        ${title}
+                    </h4>
+
+                    <p>
+                        ${description}
+                    </p>
+
+                    <small>
+                        ${date}
+                    </small>
+
+                </div>
+
+                ${
+                    amount
+
+                    ?
+
+                    `<strong class="${amountClass}">
+                        ${amount}
+                    </strong>`
+
+                    :
+
+                    ""
+                }
+
+            `;
+
+
+            activityList.appendChild(
+                item
+            );
+
+        }
+    );
+
+}
+
 
 /* =====================================================
-   FIREBASE AUTH STATE
+   LOAD RECENT ACTIVITIES
+===================================================== */
+
+function loadActivities(uid) {
+
+    if (!activityList) {
+
+        return;
+
+    }
+
+
+    if (unsubscribeActivities) {
+
+        unsubscribeActivities();
+
+        unsubscribeActivities =
+            null;
+
+    }
+
+
+    activityList.innerHTML = `
+
+        <div class="activity-loading">
+            Loading recent activity...
+        </div>
+
+    `;
+
+
+    const activitiesRef =
+        collection(
+            db,
+            "users",
+            uid,
+            "activities"
+        );
+
+
+    const activitiesQuery =
+        query(
+            activitiesRef,
+            orderBy(
+                "createdAt",
+                "desc"
+            ),
+            limit(5)
+        );
+
+
+    unsubscribeActivities =
+        onSnapshot(
+
+            activitiesQuery,
+
+            function (snapshot) {
+
+                console.log(
+                    "Activities found:",
+                    snapshot.size
+                );
+
+                renderActivities(
+                    snapshot
+                );
+
+            },
+
+            function (error) {
+
+                console.error(
+                    "Activity listener error:",
+                    error
+                );
+
+
+                activityList.innerHTML = `
+
+                    <div class="activity-empty">
+
+                        <div class="activity-empty-icon">
+                            ⚠️
+                        </div>
+
+                        <h4>
+                            Unable to load activity
+                        </h4>
+
+                        <p>
+                            Please refresh the page.
+                        </p>
+
+                    </div>
+
+                `;
+
+            }
+
+        );
+
+}
+
+
+/* =====================================================
+   AUTH STATE
 ===================================================== */
 
 onAuthStateChanged(
     auth,
     function (firebaseUser) {
 
-        console.log(
-            "Firebase Auth state:",
-            firebaseUser
-        );
-
-
-
-        /* =============================================
-           USER NOT LOGGED IN
-        ============================================== */
-
         if (!firebaseUser) {
-
-            console.log(
-                "No Firebase user found."
-            );
-
 
             if (unsubscribeUser) {
 
@@ -382,40 +658,35 @@ onAuthStateChanged(
             }
 
 
+            if (unsubscribeActivities) {
+
+                unsubscribeActivities();
+
+                unsubscribeActivities =
+                    null;
+
+            }
+
+
             window.location.href =
                 "login.html";
-
 
             return;
 
         }
 
 
-
-        /* =============================================
-           USER IS LOGGED IN
-        ============================================== */
-
-        console.log(
-            "Logged-in Firebase UID:",
-            firebaseUser.uid
-        );
-
-
-        console.log(
-            "Logged-in Firebase email:",
-            firebaseUser.email
-        );
-
+        const uid =
+            firebaseUser.uid;
 
 
         /* =============================================
-           DISPLAY CACHED DATA IMMEDIATELY
+           CACHE
         ============================================== */
 
         const cachedUser =
             loadUserCache(
-                firebaseUser.uid
+                uid
             );
 
 
@@ -428,9 +699,8 @@ onAuthStateChanged(
         }
 
 
-
         /* =============================================
-           STOP PREVIOUS LISTENER
+           USER DOCUMENT
         ============================================== */
 
         if (unsubscribeUser) {
@@ -443,186 +713,76 @@ onAuthStateChanged(
         }
 
 
-
-        /* =============================================
-           FIRESTORE USER DOCUMENT
-        ============================================== */
-
         const userRef =
             doc(
                 db,
                 "users",
-                firebaseUser.uid
+                uid
             );
 
-
-        console.log(
-            "Starting real-time listener:",
-            "users/" + firebaseUser.uid
-        );
-
-
-
-        /* =============================================
-           REAL-TIME FIRESTORE LISTENER
-        ============================================== */
 
         unsubscribeUser =
             onSnapshot(
 
                 userRef,
 
-
-                function (userSnapshot) {
-
-                    console.log(
-                        "Firestore dashboard update received."
-                    );
-
-
-
-                    /* =================================
-                       USER DOCUMENT DOES NOT EXIST
-                    ================================== */
+                function (snapshot) {
 
                     if (
-                        !userSnapshot.exists()
+                        !snapshot.exists()
                     ) {
 
                         console.error(
-                            "Firestore user document does not exist:",
-                            "users/" + firebaseUser.uid
+                            "User document does not exist."
                         );
-
-
-                        if (userName) {
-
-                            userName.textContent =
-                                "Account not found";
-
-                        }
-
-
-                        if (walletBalance) {
-
-                            walletBalance.textContent =
-                                "₦0.00";
-
-                        }
-
-
-                        if (referralCode) {
-
-                            referralCode.textContent =
-                                "N/A";
-
-                        }
-
 
                         return;
 
                     }
 
 
-
-                    /* =================================
-                       GET FRESH DATA
-                    ================================== */
-
                     const userData =
-                        userSnapshot.data();
+                        snapshot.data();
 
-
-                    console.log(
-                        "Fresh Firestore user data:",
-                        userData
-                    );
-
-
-
-                    /* =================================
-                       DISPLAY FRESH DATA
-                    ================================== */
 
                     displayUserData(
                         userData
                     );
 
 
-
-                    /* =================================
-                       UPDATE CACHE
-                    ================================== */
-
                     saveUserCache(
-                        firebaseUser.uid,
+                        uid,
                         userData
                     );
 
                 },
 
-
                 function (error) {
 
                     console.error(
-                        "REAL-TIME FIRESTORE ERROR:",
+                        "User listener error:",
                         error
                     );
-
-
-                    console.error(
-                        "Error code:",
-                        error.code
-                    );
-
-
-                    console.error(
-                        "Error message:",
-                        error.message
-                    );
-
-
-                    /*
-                       IMPORTANT:
-
-                       We DON'T erase the cached
-                       dashboard if Firebase temporarily
-                       fails.
-
-                       The customer can still see their
-                       last known information.
-                    */
-
-                    if (!cachedUser) {
-
-                        if (userName) {
-
-                            userName.textContent =
-                                "Unable to load";
-
-                        }
-
-
-                        if (walletBalance) {
-
-                            walletBalance.textContent =
-                                "₦0.00";
-
-                        }
-
-                    }
 
                 }
 
             );
 
+
+        /* =============================================
+           ACTIVITIES
+        ============================================== */
+
+        loadActivities(
+            uid
+        );
+
     }
 );
 
 
-
 /* =====================================================
-   COPY REFERRAL CODE
+   COPY REFERRAL
 ===================================================== */
 
 if (copyReferral) {
@@ -675,12 +835,6 @@ if (copyReferral) {
 
             } catch (error) {
 
-                console.error(
-                    "Copy referral error:",
-                    error
-                );
-
-
                 alert(
                     "Your referral code is: " +
                     code
@@ -694,9 +848,8 @@ if (copyReferral) {
 }
 
 
-
 /* =====================================================
-   SHARE REFERRAL CODE
+   SHARE REFERRAL
 ===================================================== */
 
 if (shareBtn) {
@@ -725,11 +878,6 @@ if (shareBtn) {
             }
 
 
-
-            /* =========================================
-               CREATE REGISTRATION LINK
-            ========================================== */
-
             const registrationURL =
                 window.location.origin +
                 window.location.pathname
@@ -743,16 +891,10 @@ if (shareBtn) {
                 );
 
 
-
             const shareText =
                 "Join me on KashVictor and get ₦1,000 welcome bonus!\n\n" +
                 registrationURL;
 
-
-
-            /* =========================================
-               NATIVE SHARE
-            ========================================== */
 
             if (
                 navigator.share
@@ -772,26 +914,13 @@ if (shareBtn) {
 
                 } catch (error) {
 
-                    /*
-                       User cancelled the
-                       share window.
-                    */
-
                     console.log(
                         "Share cancelled."
                     );
 
                 }
 
-            }
-
-
-
-            /* =========================================
-               FALLBACK
-            ========================================== */
-
-            else {
+            } else {
 
                 try {
 
@@ -814,14 +943,7 @@ if (shareBtn) {
                         1500
                     );
 
-
                 } catch (error) {
-
-                    console.error(
-                        "Share error:",
-                        error
-                    );
-
 
                     alert(
                         shareText
@@ -835,7 +957,6 @@ if (shareBtn) {
     );
 
 }
-
 
 
 /* =====================================================
@@ -863,10 +984,6 @@ if (logoutBtn) {
 
             try {
 
-                /* =====================================
-                   STOP FIRESTORE LISTENER
-                ====================================== */
-
                 if (unsubscribeUser) {
 
                     unsubscribeUser();
@@ -877,18 +994,20 @@ if (logoutBtn) {
                 }
 
 
-                /* =====================================
-                   SIGN OUT
-                ====================================== */
+                if (unsubscribeActivities) {
+
+                    unsubscribeActivities();
+
+                    unsubscribeActivities =
+                        null;
+
+                }
+
 
                 await signOut(
                     auth
                 );
 
-
-                /* =====================================
-                   REDIRECT
-                ====================================== */
 
                 window.location.href =
                     "login.html";
@@ -914,11 +1033,31 @@ if (logoutBtn) {
 }
 
 
-
 /* =====================================================
-   FINISHED
+   CLEANUP
 ===================================================== */
 
+window.addEventListener(
+    "beforeunload",
+    function () {
+
+        if (unsubscribeUser) {
+
+            unsubscribeUser();
+
+        }
+
+
+        if (unsubscribeActivities) {
+
+            unsubscribeActivities();
+
+        }
+
+    }
+);
+
+
 console.log(
-    "KashVictor fast dashboard loaded completely."
+    "KashVictor dashboard loaded successfully."
 );

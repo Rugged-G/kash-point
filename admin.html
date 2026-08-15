@@ -10,6 +10,11 @@
         content="width=device-width, initial-scale=1.0"
     >
 
+    <meta
+        name="description"
+        content="KashVictor Admin Dashboard"
+    >
+
     <title>KashVictor - Admin</title>
 
     <link
@@ -33,41 +38,150 @@
             KashVictor Admin
         </div>
 
+
         <button
             id="logoutBtn"
             class="logout-btn"
-            type="button">Logout</button>
+            type="button"
+        >
+            Logout
+        </button>
+
     </header>
 
+
+
+    <!-- =====================================================
+         MAIN
+    ====================================================== -->
+
     <main class="admin-container">
+
+
+        <!-- =================================================
+             PAGE HEADING
+        ================================================== -->
+
         <section class="page-heading">
-            <h1>Admin Management</h1>
-            <p>View and manage customer deposits and withdrawals.</p>
+
+            <h1>
+                Admin Dashboard
+            </h1>
+
+            <p>
+                Manage customer deposits and withdrawals.
+            </p>
+
         </section>
+
+
+
+        <!-- =================================================
+             WITHDRAWAL QUICK ACCESS
+        ================================================== -->
+
+        <section class="admin-card withdrawal-summary-card">
+
+            <div class="section-heading">
+
+                <div>
+
+                    <h2>
+                        Withdrawal Requests
+                    </h2>
+
+                    <p>
+                        View and manage customer withdrawal requests.
+                    </p>
+
+                </div>
+
+
+                <!-- =========================================
+                     PENDING COUNT
+                ========================================== -->
+
+                <div
+                    class="pending-count"
+                    id="withdrawalCount"
+                >
+                    0
+                </div>
+
+            </div>
+
+
+            <a
+                href="admin-withdrawals.html"
+                class="withdrawal-view-btn"
+            >
+                View Withdrawal Requests
+            </a>
+
+        </section>
+
+
+
+        <!-- =================================================
+             DEPOSIT REQUESTS
+        ================================================== -->
+
         <section class="admin-card">
+
             <div class="section-heading">
+
                 <div>
-                    <h2>Deposit Requests</h2>
-                    <p>Manage customer deposit requests.</p>
+
+                    <h2>
+                        Deposit Requests
+                    </h2>
+
+                    <p>
+                        Manage customer deposit requests.
+                    </p>
+
                 </div>
-                <button id="refreshBtn" class="refresh-btn" type="button">Refresh</button>
+
+
+                <button
+                    id="refreshBtn"
+                    class="refresh-btn"
+                    type="button"
+                >
+                    Refresh
+                </button>
+
             </div>
-            <div id="depositList" class="deposit-list">
-                <p class="loading">Loading deposits...</p>
+
+
+            <div
+                id="depositList"
+                class="deposit-list"
+            >
+
+                <p class="loading">
+                    Loading deposits...
+                </p>
+
             </div>
+
         </section>
-        <section class="admin-card withdrawal-admin-card">
-            <div class="section-heading">
-                <div>
-                    <h2>Withdrawal Requests</h2>
-                    <p>Approve or reject customer withdrawal requests.</p>
-                </div>
-            </div>
-            <div id="withdrawalList" class="withdrawal-list">
-                <p class="loading">Loading withdrawals...</p>
-            </div>
-        </section>
+
+
     </main>
-<script type="module" src="Js/admin.js"></script>
+
+
+
+    <!-- =====================================================
+         JAVASCRIPT
+    ====================================================== -->
+
+    <script
+        type="module"
+        src="Js/admin.js"
+    ></script>
+
+
 </body>
+
 </html>

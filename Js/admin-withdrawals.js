@@ -1,12 +1,8 @@
 /* =====================================================
-   KASHPOINT - ADMIN WITHDRAWAL MANAGEMENT
-   REAL-TIME APPROVAL / REJECTION
+   KASHVICTOR - ADMIN WITHDRAWALS
+   FIREBASE VERSION
 ===================================================== */
 
-
-/* =====================================================
-   FIREBASE
-===================================================== */
 
 import {
     auth,
@@ -22,14 +18,14 @@ import {
 
 import {
     collection,
+    onSnapshot,
     query,
     orderBy,
-    onSnapshot,
     doc,
-    getDoc,
-    updateDoc,
+    runTransaction,
     increment
 } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
+
 
 
 /* =====================================================
@@ -40,13 +36,26 @@ const ADMIN_UID =
     "JCgCx1vg8EM1BitWbrUH65CJvS02";
 
 
+
 /* =====================================================
-   ELEMENTS
+   GET ELEMENTS
 ===================================================== */
 
 const withdrawalList =
     document.getElementById(
         "withdrawalList"
+    );
+
+
+const pendingCount =
+    document.getElementById(
+        "pendingCount"
+    );
+
+
+const pendingAmount =
+    document.getElementById(
+        "pendingAmount"
     );
 
 
@@ -62,6 +71,7 @@ const logoutBtn =
     );
 
 
+
 /* =====================================================
    CURRENT ADMIN
 ===================================================== */
@@ -69,11 +79,14 @@ const logoutBtn =
 let currentUser = null;
 
 
+
 /* =====================================================
-   REAL-TIME LISTENER
+   LISTENER
 ===================================================== */
 
-let unsubscribeWithdrawals = null;
+let unsubscribeWithdrawals =
+    null;
+
 
 
 /* =====================================================
@@ -82,10 +95,14 @@ let unsubscribeWithdrawals = null;
 
 function formatMoney(amount) {
 
-    return "₦" +
+    const numericAmount =
         Number(
-            amount || 0
-        ).toLocaleString(
+            amount ?? 0
+        );
+
+
+    return "₦" +
+        numericAmount.toLocaleString(
             "en-NG",
             {
                 minimumFractionDigits: 2,
@@ -96,38 +113,20 @@ function formatMoney(amount) {
 }
 
 
-/* =====================================================
-   FORMAT DATE
-===================================================== */
-
-function formatDate(timestamp) {
-
-    if (
-        !timestamp ||
-        !timestamp.toDate
-    ) {
-
-        return "Date unavailable";
-
-    }
-
-
-    return timestamp
-        .toDate()
-        .toLocaleString(
-            "en-NG"
-        );
-
-}
-
 
 /* =====================================================
-   AUTHENTICATION
+   CHECK ADMIN LOGIN
 ===================================================== */
 
 onAuthStateChanged(
     auth,
-    async function (firebaseUser) {
+    function (firebaseUser) {
+
+        console.log(
+            "Admin withdrawals auth state:",
+            firebaseUser
+        );
+
 
         /* =============================================
            NOT LOGGED IN
@@ -148,12 +147,11 @@ onAuthStateChanged(
         ============================================== */
 
         if (
-            firebaseUser.uid !==
-            ADMIN_UID
+            firebaseUser.uid !== ADMIN_UID
         ) {
 
             alert(
-                "Access denied. Admin access only."
+                "Access denied. This page is for administrators only."
             );
 
 
@@ -174,7 +172,7 @@ onAuthStateChanged(
 
 
         console.log(
-            "Withdrawal admin verified:",
+            "Admin verified for withdrawals:",
             currentUser.uid
         );
 
@@ -185,8 +183,10 @@ onAuthStateChanged(
 );
 
 
+
 /* =====================================================
    LOAD WITHDRAWALS
+   REAL-TIME
 ===================================================== */
 
 function loadWithdrawals() {
@@ -194,7 +194,7 @@ function loadWithdrawals() {
     if (!withdrawalList) {
 
         console.error(
-            "withdrawalList element not found."
+            "withdrawalList was not found."
         );
 
         return;
@@ -211,9 +211,9 @@ function loadWithdrawals() {
     `;
 
 
-    /* ================================================
-       STOP PREVIOUS LISTENER
-    ================================================= */
+    /* =============================================
+       STOP OLD LISTENER
+    ============================================== */
 
     if (unsubscribeWithdrawals) {
 
@@ -240,10 +240,6 @@ function loadWithdrawals() {
             );
 
 
-        /* ============================================
-           REAL-TIME LISTENER
-        ============================================= */
-
         unsubscribeWithdrawals =
             onSnapshot(
 
@@ -257,13 +253,30 @@ function loadWithdrawals() {
                     );
 
 
+                    let numberOfPending =
+                        0;
+
+
+                    let amountOfPending =
+                        0;
+
+
+
                     /* =================================
-                       NO WITHDRAWALS
+                       EMPTY
                     ================================== */
 
                     if (
                         snapshot.empty
                     ) {
+
+                        pendingCount.textContent =
+                            "0";
+
+
+                        pendingAmount.textContent =
+                            formatMoney(0);
+
 
                         withdrawalList.innerHTML = `
 
@@ -278,33 +291,54 @@ function loadWithdrawals() {
                     }
 
 
-                    /* =================================
-                       CLEAR LIST
-                    ================================== */
-
                     withdrawalList.innerHTML =
                         "";
 
 
+
                     /* =================================
-                       DISPLAY
+                       DISPLAY EACH WITHDRAWAL
                     ================================== */
 
                     snapshot.forEach(
-                        function (docSnapshot) {
+                        function (withdrawalDoc) {
 
                             const withdrawal =
-                                docSnapshot.data();
+                                withdrawalDoc.data();
 
 
-                            const withdrawalId =
-                                docSnapshot.id;
+                            const amount =
+                                Number(
+                                    withdrawal.amount || 0
+                                );
 
 
                             const status =
                                 withdrawal.status ||
                                 "Pending";
 
+
+                            /* =========================
+                               PENDING COUNTER
+                            ========================== */
+
+                            if (
+                                status ===
+                                "Pending"
+                            ) {
+
+                                numberOfPending += 1;
+
+                                amountOfPending +=
+                                    amount;
+
+                            }
+
+
+
+                            /* =========================
+                               CREATE ITEM
+                            ========================== */
 
                             const item =
                                 document.createElement(
@@ -316,139 +350,107 @@ function loadWithdrawals() {
                                 "withdrawal-item";
 
 
-                            /* =================================
-                               ACTIONS
-                            ================================= */
 
-                            let actionsHTML =
-                                "";
+                            /* =========================
+                               DATE
+                            ========================== */
+
+                            let dateText =
+                                "Date unavailable";
 
 
                             if (
-                                status ===
-                                "Pending"
+                                withdrawal.createdAt &&
+                                typeof withdrawal.createdAt.toDate ===
+                                    "function"
                             ) {
 
-                                actionsHTML = `
-
-                                    <div
-                                        class="withdrawal-actions"
-                                    >
-
-                                        <button
-                                            type="button"
-                                            class="approve-withdrawal-btn"
-                                            data-id="${withdrawalId}"
-                                        >
-                                            Approve
-                                        </button>
-
-
-                                        <button
-                                            type="button"
-                                            class="reject-withdrawal-btn"
-                                            data-id="${withdrawalId}"
-                                        >
-                                            Reject
-                                        </button>
-
-                                    </div>
-
-                                `;
-
-                            } else {
-
-                                actionsHTML = `
-
-                                    <span
-                                        class="processed-label"
-                                    >
-                                        ${status}
-                                    </span>
-
-                                `;
+                                dateText =
+                                    withdrawal.createdAt
+                                        .toDate()
+                                        .toLocaleString(
+                                            "en-NG"
+                                        );
 
                             }
 
 
-                            /* =================================
-                               DISPLAY ITEM
-                            ================================== */
+
+                            /* =========================
+                               STATUS CLASS
+                            ========================== */
+
+                            const statusClass =
+                                status
+                                    .toLowerCase()
+                                    .replace(
+                                        /\s+/g,
+                                        "-"
+                                    );
+
+
+
+                            /* =========================
+                               HTML
+                            ========================== */
 
                             item.innerHTML = `
 
                                 <div class="withdrawal-info">
 
                                     <h3>
-                                        ${formatMoney(
-                                            withdrawal.amount
-                                        )}
+                                        ${formatMoney(amount)}
                                     </h3>
 
 
                                     <p>
-                                        <strong>
-                                            User ID:
-                                        </strong>
-
+                                        <strong>User ID:</strong>
                                         ${withdrawal.userId || "N/A"}
                                     </p>
 
 
                                     <p>
-                                        <strong>
-                                            Email:
-                                        </strong>
-
+                                        <strong>Email:</strong>
                                         ${withdrawal.userEmail || "N/A"}
                                     </p>
 
 
                                     <p>
-                                        <strong>
-                                            Bank:
-                                        </strong>
-
-                                        ${withdrawal.bankName ||
-                                          withdrawal.bank ||
-                                          "N/A"}
+                                        <strong>Bank:</strong>
+                                        ${
+                                            withdrawal.bankName ||
+                                            withdrawal.bank ||
+                                            "N/A"
+                                        }
                                     </p>
 
 
                                     <p>
-                                        <strong>
-                                            Account Number:
-                                        </strong>
-
-                                        ${withdrawal.accountNumber || "N/A"}
+                                        <strong>Account Number:</strong>
+                                        ${
+                                            withdrawal.accountNumber ||
+                                            "N/A"
+                                        }
                                     </p>
 
 
                                     <p>
-                                        <strong>
-                                            Account Name:
-                                        </strong>
-
-                                        ${withdrawal.accountName || "N/A"}
+                                        <strong>Account Name:</strong>
+                                        ${
+                                            withdrawal.accountName ||
+                                            "N/A"
+                                        }
                                     </p>
 
 
                                     <p>
-                                        <strong>
-                                            Date:
-                                        </strong>
-
-                                        ${formatDate(
-                                            withdrawal.createdAt
-                                        )}
+                                        <strong>Date:</strong>
+                                        ${dateText}
                                     </p>
 
 
                                     <span
-                                        class="
-                                            withdrawal-status
-                                            ${status.toLowerCase()}
-                                        "
+                                        class="withdrawal-status ${statusClass}"
                                     >
                                         ${status}
                                     </span>
@@ -456,7 +458,46 @@ function loadWithdrawals() {
                                 </div>
 
 
-                                ${actionsHTML}
+                                <div class="withdrawal-actions">
+
+                                    ${
+                                        status === "Pending"
+
+                                        ?
+
+                                        `
+
+                                            <button
+                                                type="button"
+                                                class="withdrawal-approve-btn"
+                                                data-id="${withdrawalDoc.id}"
+                                            >
+                                                Approve
+                                            </button>
+
+
+                                            <button
+                                                type="button"
+                                                class="withdrawal-reject-btn"
+                                                data-id="${withdrawalDoc.id}"
+                                            >
+                                                Reject
+                                            </button>
+
+                                        `
+
+                                        :
+
+                                        `
+
+                                            <span class="processed-label">
+                                                ${status}
+                                            </span>
+
+                                        `
+                                    }
+
+                                </div>
 
                             `;
 
@@ -467,6 +508,23 @@ function loadWithdrawals() {
 
                         }
                     );
+
+
+
+                    /* =================================
+                       UPDATE SUMMARY
+                    ================================== */
+
+                    pendingCount.textContent =
+                        String(
+                            numberOfPending
+                        );
+
+
+                    pendingAmount.textContent =
+                        formatMoney(
+                            amountOfPending
+                        );
 
                 },
 
@@ -493,22 +551,14 @@ function loadWithdrawals() {
     } catch (error) {
 
         console.error(
-            "Unable to start withdrawal listener:",
+            "Failed to start withdrawal listener:",
             error
         );
-
-
-        withdrawalList.innerHTML = `
-
-            <p class="error-message">
-                Unable to load withdrawals.
-            </p>
-
-        `;
 
     }
 
 }
+
 
 
 /* =====================================================
@@ -519,13 +569,13 @@ async function approveWithdrawal(
     withdrawalId
 ) {
 
-    const confirmed =
+    const confirmApproval =
         confirm(
-            "Are you sure you want to approve this withdrawal?"
+            "Approve this withdrawal and deduct the amount from the customer's wallet?"
         );
 
 
-    if (!confirmed) {
+    if (!confirmApproval) {
 
         return;
 
@@ -535,7 +585,7 @@ async function approveWithdrawal(
     try {
 
         /* =============================================
-           GET WITHDRAWAL
+           WITHDRAWAL REFERENCE
         ============================================== */
 
         const withdrawalRef =
@@ -546,14 +596,237 @@ async function approveWithdrawal(
             );
 
 
-        const withdrawalSnapshot =
-            await getDoc(
-                withdrawalRef
-            );
+        /*
+           IMPORTANT:
+
+           Everything affecting the withdrawal and
+           customer's wallet happens inside ONE
+           Firestore transaction.
+        */
+
+        await runTransaction(
+            db,
+            async function (transaction) {
+
+
+                /* =====================================
+                   GET WITHDRAWAL
+                ====================================== */
+
+                const withdrawalSnapshot =
+                    await transaction.get(
+                        withdrawalRef
+                    );
+
+
+                if (
+                    !withdrawalSnapshot.exists()
+                ) {
+
+                    throw new Error(
+                        "WITHDRAWAL_NOT_FOUND"
+                    );
+
+                }
+
+
+                const withdrawal =
+                    withdrawalSnapshot.data();
+
+
+
+                /* =====================================
+                   PREVENT DOUBLE PROCESSING
+                ====================================== */
+
+                if (
+                    withdrawal.status !==
+                    "Pending"
+                ) {
+
+                    throw new Error(
+                        "ALREADY_PROCESSED"
+                    );
+
+                }
+
+
+
+                /* =====================================
+                   AMOUNT
+                ====================================== */
+
+                const amount =
+                    Number(
+                        withdrawal.amount || 0
+                    );
+
+
+                if (
+                    amount <= 0
+                ) {
+
+                    throw new Error(
+                        "INVALID_AMOUNT"
+                    );
+
+                }
+
+
+
+                /* =====================================
+                   USER REFERENCE
+                ====================================== */
+
+                const userRef =
+                    doc(
+                        db,
+                        "users",
+                        withdrawal.userId
+                    );
+
+
+                const userSnapshot =
+                    await transaction.get(
+                        userRef
+                    );
+
+
+                if (
+                    !userSnapshot.exists()
+                ) {
+
+                    throw new Error(
+                        "USER_NOT_FOUND"
+                    );
+
+                }
+
+
+                const user =
+                    userSnapshot.data();
+
+
+
+                /* =====================================
+                   CURRENT BALANCE
+                ====================================== */
+
+                const currentBalance =
+                    Number(
+                        user.walletBalance || 0
+                    );
+
+
+
+                /* =====================================
+                   CHECK BALANCE
+                ====================================== */
+
+                if (
+                    currentBalance <
+                    amount
+                ) {
+
+                    throw new Error(
+                        "INSUFFICIENT_BALANCE"
+                    );
+
+                }
+
+
+
+                /* =====================================
+                   DEDUCT WALLET
+                ====================================== */
+
+                transaction.update(
+                    userRef,
+                    {
+
+                        walletBalance:
+                            increment(
+                                -amount
+                            ),
+
+                        totalWithdrawals:
+                            increment(
+                                amount
+                            )
+
+                    }
+                );
+
+
+
+                /* =====================================
+                   APPROVE WITHDRAWAL
+                ====================================== */
+
+                transaction.update(
+                    withdrawalRef,
+                    {
+
+                        status:
+                            "Approved",
+
+                        approvedAt:
+                            new Date(),
+
+                        approvedBy:
+                            currentUser.uid
+
+                    }
+                );
+
+            }
+        );
+
+
+        alert(
+            "Withdrawal approved successfully."
+        );
+
+
+    } catch (error) {
+
+        console.error(
+            "Approve withdrawal error:",
+            error
+        );
 
 
         if (
-            !withdrawalSnapshot.exists()
+            error.message ===
+            "INSUFFICIENT_BALANCE"
+        ) {
+
+            alert(
+                "This customer does not have enough wallet balance for this withdrawal."
+            );
+
+            return;
+
+        }
+
+
+        if (
+            error.message ===
+            "ALREADY_PROCESSED"
+        ) {
+
+            alert(
+                "This withdrawal has already been processed."
+            );
+
+            return;
+
+        }
+
+
+        if (
+            error.message ===
+            "WITHDRAWAL_NOT_FOUND"
         ) {
 
             alert(
@@ -565,86 +838,9 @@ async function approveWithdrawal(
         }
 
 
-        const withdrawal =
-            withdrawalSnapshot.data();
-
-
-        /* =============================================
-           PREVENT DOUBLE PROCESSING
-        ============================================== */
-
         if (
-            withdrawal.status ===
-            "Approved"
-        ) {
-
-            alert(
-                "This withdrawal has already been approved."
-            );
-
-            return;
-
-        }
-
-
-        if (
-            withdrawal.status ===
-            "Rejected"
-        ) {
-
-            alert(
-                "This withdrawal has already been rejected."
-            );
-
-            return;
-
-        }
-
-
-        /* =============================================
-           VALIDATE AMOUNT
-        ============================================== */
-
-        const amount =
-            Number(
-                withdrawal.amount
-            );
-
-
-        if (
-            !amount ||
-            amount <= 0
-        ) {
-
-            alert(
-                "Invalid withdrawal amount."
-            );
-
-            return;
-
-        }
-
-
-        /* =============================================
-           GET CUSTOMER
-        ============================================== */
-
-        const userRef =
-            doc(
-                db,
-                "users",
-                withdrawal.userId
-            );
-
-
-        const userSnapshot =
-            await getDoc(
-                userRef
-            );
-
-
-        if (
-            !userSnapshot.exists()
+            error.message ===
+            "USER_NOT_FOUND"
         ) {
 
             alert(
@@ -656,107 +852,18 @@ async function approveWithdrawal(
         }
 
 
-        const userData =
-            userSnapshot.data();
-
-
-        /* =============================================
-           CHECK CURRENT BALANCE
-        ============================================== */
-
-        const currentBalance =
-            Number(
-                userData.walletBalance || 0
-            );
-
-
         if (
-            currentBalance < amount
+            error.message ===
+            "INVALID_AMOUNT"
         ) {
 
             alert(
-                `Insufficient wallet balance.\n\n` +
-                `Current balance: ${formatMoney(currentBalance)}\n` +
-                `Withdrawal amount: ${formatMoney(amount)}`
+                "This withdrawal has an invalid amount."
             );
 
             return;
 
         }
-
-
-        /* =============================================
-           CONFIRM FINAL APPROVAL
-        ============================================== */
-
-        const finalConfirmation =
-            confirm(
-                `Approve ${formatMoney(amount)} withdrawal?\n\n` +
-                `The customer's wallet will be deducted immediately.`
-            );
-
-
-        if (!finalConfirmation) {
-
-            return;
-
-        }
-
-
-        /* =============================================
-           DEDUCT WALLET
-        ============================================== */
-
-        await updateDoc(
-            userRef,
-            {
-
-                walletBalance:
-                    increment(
-                        -amount
-                    )
-
-            }
-        );
-
-
-        /* =============================================
-           UPDATE WITHDRAWAL
-        ============================================== */
-
-        await updateDoc(
-            withdrawalRef,
-            {
-
-                status:
-                    "Approved",
-
-                approvedAt:
-                    new Date(),
-
-                approvedBy:
-                    currentUser.uid
-
-            }
-        );
-
-
-        alert(
-            "Withdrawal approved successfully.\n\n" +
-            `${formatMoney(amount)} has been deducted from the customer's wallet.`
-        );
-
-
-        /* =============================================
-           REAL-TIME LISTENER WILL UPDATE UI
-        ============================================== */
-
-    } catch (error) {
-
-        console.error(
-            "Approve withdrawal error:",
-            error
-        );
 
 
         alert(
@@ -768,6 +875,7 @@ async function approveWithdrawal(
 }
 
 
+
 /* =====================================================
    REJECT WITHDRAWAL
 ===================================================== */
@@ -776,13 +884,13 @@ async function rejectWithdrawal(
     withdrawalId
 ) {
 
-    const confirmed =
+    const confirmRejection =
         confirm(
             "Are you sure you want to reject this withdrawal?"
         );
 
 
-    if (!confirmed) {
+    if (!confirmRejection) {
 
         return;
 
@@ -790,10 +898,6 @@ async function rejectWithdrawal(
 
 
     try {
-
-        /* =============================================
-           GET WITHDRAWAL
-        ============================================== */
 
         const withdrawalRef =
             doc(
@@ -803,14 +907,102 @@ async function rejectWithdrawal(
             );
 
 
-        const withdrawalSnapshot =
-            await getDoc(
-                withdrawalRef
-            );
+        await runTransaction(
+            db,
+            async function (transaction) {
+
+
+                const withdrawalSnapshot =
+                    await transaction.get(
+                        withdrawalRef
+                    );
+
+
+                if (
+                    !withdrawalSnapshot.exists()
+                ) {
+
+                    throw new Error(
+                        "WITHDRAWAL_NOT_FOUND"
+                    );
+
+                }
+
+
+                const withdrawal =
+                    withdrawalSnapshot.data();
+
+
+                /* =====================================
+                   PREVENT DOUBLE PROCESSING
+                ====================================== */
+
+                if (
+                    withdrawal.status !==
+                    "Pending"
+                ) {
+
+                    throw new Error(
+                        "ALREADY_PROCESSED"
+                    );
+
+                }
+
+
+                /* =====================================
+                   REJECT
+                ====================================== */
+
+                transaction.update(
+                    withdrawalRef,
+                    {
+
+                        status:
+                            "Rejected",
+
+                        rejectedAt:
+                            new Date(),
+
+                        rejectedBy:
+                            currentUser.uid
+
+                    }
+                );
+
+            }
+        );
+
+
+        alert(
+            "Withdrawal rejected successfully."
+        );
+
+
+    } catch (error) {
+
+        console.error(
+            "Reject withdrawal error:",
+            error
+        );
 
 
         if (
-            !withdrawalSnapshot.exists()
+            error.message ===
+            "ALREADY_PROCESSED"
+        ) {
+
+            alert(
+                "This withdrawal has already been processed."
+            );
+
+            return;
+
+        }
+
+
+        if (
+            error.message ===
+            "WITHDRAWAL_NOT_FOUND"
         ) {
 
             alert(
@@ -822,82 +1014,6 @@ async function rejectWithdrawal(
         }
 
 
-        const withdrawal =
-            withdrawalSnapshot.data();
-
-
-        /* =============================================
-           PREVENT DOUBLE PROCESSING
-        ============================================== */
-
-        if (
-            withdrawal.status ===
-            "Approved"
-        ) {
-
-            alert(
-                "This withdrawal has already been approved."
-            );
-
-            return;
-
-        }
-
-
-        if (
-            withdrawal.status ===
-            "Rejected"
-        ) {
-
-            alert(
-                "This withdrawal has already been rejected."
-            );
-
-            return;
-
-        }
-
-
-        /* =============================================
-           UPDATE STATUS
-        ============================================== */
-
-        await updateDoc(
-            withdrawalRef,
-            {
-
-                status:
-                    "Rejected",
-
-                rejectedAt:
-                    new Date(),
-
-                rejectedBy:
-                    currentUser.uid
-
-            }
-        );
-
-
-        alert(
-            "Withdrawal rejected successfully."
-        );
-
-
-        /* =============================================
-           NO MANUAL RELOAD NEEDED
-           
-           onSnapshot updates the dashboard.
-        ============================================== */
-
-    } catch (error) {
-
-        console.error(
-            "Reject withdrawal error:",
-            error
-        );
-
-
         alert(
             "Unable to reject this withdrawal."
         );
@@ -905,6 +1021,7 @@ async function rejectWithdrawal(
     }
 
 }
+
 
 
 /* =====================================================
@@ -917,13 +1034,14 @@ if (withdrawalList) {
         "click",
         function (event) {
 
+
             /* =========================================
                APPROVE
             ========================================== */
 
             if (
                 event.target.classList.contains(
-                    "approve-withdrawal-btn"
+                    "withdrawal-approve-btn"
                 )
             ) {
 
@@ -935,7 +1053,10 @@ if (withdrawalList) {
                     withdrawalId
                 );
 
+                return;
+
             }
+
 
 
             /* =========================================
@@ -944,7 +1065,7 @@ if (withdrawalList) {
 
             if (
                 event.target.classList.contains(
-                    "reject-withdrawal-btn"
+                    "withdrawal-reject-btn"
                 )
             ) {
 
@@ -962,6 +1083,7 @@ if (withdrawalList) {
     );
 
 }
+
 
 
 /* =====================================================
@@ -982,6 +1104,7 @@ if (refreshBtn) {
 }
 
 
+
 /* =====================================================
    LOGOUT
 ===================================================== */
@@ -992,13 +1115,14 @@ if (logoutBtn) {
         "click",
         async function () {
 
-            const confirmed =
+
+            const confirmLogout =
                 confirm(
                     "Are you sure you want to logout?"
                 );
 
 
-            if (!confirmed) {
+            if (!confirmLogout) {
 
                 return;
 
@@ -1006,6 +1130,28 @@ if (logoutBtn) {
 
 
             try {
+
+
+                /* ==============================
+                   STOP LISTENER
+                =============================== */
+
+                if (
+                    unsubscribeWithdrawals
+                ) {
+
+                    unsubscribeWithdrawals();
+
+                    unsubscribeWithdrawals =
+                        null;
+
+                }
+
+
+
+                /* ==============================
+                   SIGN OUT
+                =============================== */
 
                 await signOut(
                     auth
@@ -1015,11 +1161,17 @@ if (logoutBtn) {
                 window.location.href =
                     "login.html";
 
+
             } catch (error) {
 
                 console.error(
                     "Logout error:",
                     error
+                );
+
+
+                alert(
+                    "Unable to logout. Please try again."
                 );
 
             }
@@ -1028,6 +1180,7 @@ if (logoutBtn) {
     );
 
 }
+
 
 
 /* =====================================================
@@ -1050,10 +1203,11 @@ window.addEventListener(
 );
 
 
+
 /* =====================================================
    CONSOLE
 ===================================================== */
 
 console.log(
-    "KashPoint admin withdrawal system loaded."
+    "KashVictor admin withdrawals loaded successfully."
 );
