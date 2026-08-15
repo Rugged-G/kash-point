@@ -29,6 +29,8 @@ import {
     where,
     doc,
     getDoc,
+    updateDoc,
+    increment,
     runTransaction
 } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
 
