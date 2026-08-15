@@ -1,8 +1,13 @@
 /* =====================================================
    KASHVICTOR - ADMIN DASHBOARD
    FIREBASE VERSION
+   REAL-TIME DEPOSITS + RECENT ACTIVITY
 ===================================================== */
 
+
+/* =====================================================
+   FIREBASE IMPORTS
+===================================================== */
 
 import {
     auth,
@@ -24,8 +29,7 @@ import {
     where,
     doc,
     getDoc,
-    updateDoc,
-    increment
+    runTransaction
 } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
 
 
@@ -65,6 +69,20 @@ const logoutBtn =
     );
 
 
+/*
+   Recent Activity can have either of these IDs.
+   The code supports both.
+*/
+
+const recentActivity =
+    document.getElementById(
+        "recentActivity"
+    ) ||
+    document.getElementById(
+        "recentActivityList"
+    );
+
+
 /* =====================================================
    CURRENT ADMIN
 ===================================================== */
@@ -74,7 +92,7 @@ let currentUser =
 
 
 /* =====================================================
-   LISTENER
+   REAL-TIME LISTENERS
 ===================================================== */
 
 let unsubscribeDeposits =
@@ -82,6 +100,10 @@ let unsubscribeDeposits =
 
 
 let unsubscribeWithdrawalCount =
+    null;
+
+
+let unsubscribeRecentActivity =
     null;
 
 
@@ -94,7 +116,7 @@ onAuthStateChanged(
     function (firebaseUser) {
 
         console.log(
-            "Admin auth state:",
+            "KashVictor admin auth state:",
             firebaseUser
         );
 
@@ -143,7 +165,7 @@ onAuthStateChanged(
 
 
         console.log(
-            "Admin verified:",
+            "KashVictor admin verified:",
             currentUser.uid
         );
 
@@ -156,8 +178,139 @@ onAuthStateChanged(
 
         loadWithdrawalCount();
 
+        loadRecentActivity();
+
     }
 );
+
+
+/* =====================================================
+   ESCAPE HTML
+   Protects displayed Firestore/user values.
+===================================================== */
+
+function escapeHTML(value) {
+
+    return String(value ?? "")
+        .replace(
+            /&/g,
+            "&amp;"
+        )
+        .replace(
+            /</g,
+            "&lt;"
+        )
+        .replace(
+            />/g,
+            "&gt;"
+        )
+        .replace(
+            /"/g,
+            "&quot;"
+        )
+        .replace(
+            /'/g,
+            "&#039;"
+        );
+
+}
+
+
+/* =====================================================
+   FORMAT MONEY
+===================================================== */
+
+function formatMoney(amount) {
+
+    const numericAmount =
+        Number(amount) || 0;
+
+
+    return "₦" +
+        numericAmount.toLocaleString(
+            "en-NG",
+            {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }
+        );
+
+}
+
+
+/* =====================================================
+   FORMAT DATE
+===================================================== */
+
+function formatDate(timestamp) {
+
+    if (
+        !timestamp
+    ) {
+
+        return "Date unavailable";
+
+    }
+
+
+    try {
+
+        /*
+           Firestore Timestamp
+        */
+
+        if (
+            typeof timestamp.toDate ===
+            "function"
+        ) {
+
+            return timestamp
+                .toDate()
+                .toLocaleString(
+                    "en-NG",
+                    {
+                        dateStyle: "medium",
+                        timeStyle: "short"
+                    }
+                );
+
+        }
+
+
+        /*
+           JavaScript Date
+        */
+
+        if (
+            timestamp instanceof Date
+        ) {
+
+            return timestamp
+                .toLocaleString(
+                    "en-NG",
+                    {
+                        dateStyle: "medium",
+                        timeStyle: "short"
+                    }
+                );
+
+        }
+
+
+        return "Date unavailable";
+
+    } catch (error) {
+
+        console.error(
+            "Date formatting error:",
+            error
+        );
+
+        return "Date unavailable";
+
+    }
+
+}
 
 
 /* =====================================================
@@ -191,7 +344,9 @@ function loadDeposits() {
        STOP PREVIOUS LISTENER
     ============================================== */
 
-    if (unsubscribeDeposits) {
+    if (
+        unsubscribeDeposits
+    ) {
 
         unsubscribeDeposits();
 
@@ -203,15 +358,20 @@ function loadDeposits() {
 
     try {
 
+        /*
+           We intentionally do NOT use orderBy()
+           here.
+
+           This avoids Firestore index problems
+           if your database does not have the required
+           composite index.
+        */
+
         const depositsQuery =
             query(
                 collection(
                     db,
                     "deposits"
-                ),
-                orderBy(
-                    "createdAt",
-                    "desc"
                 )
             );
 
@@ -224,7 +384,7 @@ function loadDeposits() {
                 function (snapshot) {
 
                     console.log(
-                        "Deposits found:",
+                        "KashVictor deposits found:",
                         snapshot.size
                     );
 
@@ -250,6 +410,67 @@ function loadDeposits() {
                     }
 
 
+                    /* =================================
+                       CONVERT TO ARRAY
+                    ================================== */
+
+                    const deposits = [];
+
+
+                    snapshot.forEach(
+                        function (depositDoc) {
+
+                            deposits.push({
+
+                                id:
+                                    depositDoc.id,
+
+                                data:
+                                    depositDoc.data()
+
+                            });
+
+                        }
+                    );
+
+
+                    /* =================================
+                       SORT NEWEST FIRST
+                    ================================== */
+
+                    deposits.sort(
+                        function (a, b) {
+
+                            const dateA =
+                                a.data.createdAt &&
+                                typeof a.data.createdAt.toMillis ===
+                                    "function"
+
+                                    ? a.data.createdAt.toMillis()
+
+                                    : 0;
+
+
+                            const dateB =
+                                b.data.createdAt &&
+                                typeof b.data.createdAt.toMillis ===
+                                    "function"
+
+                                    ? b.data.createdAt.toMillis()
+
+                                    : 0;
+
+
+                            return dateB - dateA;
+
+                        }
+                    );
+
+
+                    /* =================================
+                       CLEAR LIST
+                    ================================== */
+
                     depositList.innerHTML =
                         "";
 
@@ -258,11 +479,15 @@ function loadDeposits() {
                        DISPLAY DEPOSITS
                     ================================== */
 
-                    snapshot.forEach(
-                        function (depositDoc) {
+                    deposits.forEach(
+                        function (depositItemData) {
 
                             const deposit =
-                                depositDoc.data();
+                                depositItemData.data;
+
+
+                            const depositId =
+                                depositItemData.id;
 
 
                             const depositItem =
@@ -279,24 +504,10 @@ function loadDeposits() {
                                DATE
                             ========================== */
 
-                            let dateText =
-                                "Date unavailable";
-
-
-                            if (
-                                deposit.createdAt &&
-                                typeof deposit.createdAt.toDate ===
-                                    "function"
-                            ) {
-
-                                dateText =
+                            const dateText =
+                                formatDate(
                                     deposit.createdAt
-                                        .toDate()
-                                        .toLocaleString(
-                                            "en-NG"
-                                        );
-
-                            }
+                                );
 
 
                             /* =========================
@@ -306,6 +517,42 @@ function loadDeposits() {
                             const status =
                                 deposit.status ||
                                 "Pending";
+
+
+                            const normalizedStatus =
+                                String(
+                                    status
+                                ).toLowerCase();
+
+
+                            /* =========================
+                               STATUS CLASS
+                            ========================== */
+
+                            let statusClass =
+                                "pending";
+
+
+                            if (
+                                normalizedStatus ===
+                                "approved"
+                            ) {
+
+                                statusClass =
+                                    "approved";
+
+                            }
+
+
+                            else if (
+                                normalizedStatus ===
+                                "rejected"
+                            ) {
+
+                                statusClass =
+                                    "rejected";
+
+                            }
 
 
                             /* =========================
@@ -319,6 +566,37 @@ function loadDeposits() {
 
 
                             /* =========================
+                               METHOD
+                            ========================== */
+
+                            let methodText =
+                                deposit.method ||
+                                "N/A";
+
+
+                            if (
+                                methodText ===
+                                "bank"
+                            ) {
+
+                                methodText =
+                                    "Bank Transfer";
+
+                            }
+
+
+                            else if (
+                                methodText ===
+                                "ussd"
+                            ) {
+
+                                methodText =
+                                    "USSD";
+
+                            }
+
+
+                            /* =========================
                                HTML
                             ========================== */
 
@@ -327,48 +605,87 @@ function loadDeposits() {
                                 <div class="deposit-info">
 
                                     <h3>
-                                        ₦${amount.toLocaleString(
-                                            "en-NG",
-                                            {
-                                                minimumFractionDigits: 2,
-                                                maximumFractionDigits: 2
-                                            }
+                                        ${formatMoney(
+                                            amount
                                         )}
                                     </h3>
 
 
                                     <p>
-                                        <strong>User ID:</strong>
-                                        ${deposit.userId || "N/A"}
+                                        <strong>
+                                            User ID:
+                                        </strong>
+
+                                        ${escapeHTML(
+                                            deposit.userId ||
+                                            "N/A"
+                                        )}
                                     </p>
 
 
                                     <p>
-                                        <strong>Email:</strong>
-                                        ${deposit.userEmail || "N/A"}
+                                        <strong>
+                                            Email:
+                                        </strong>
+
+                                        ${escapeHTML(
+                                            deposit.userEmail ||
+                                            "N/A"
+                                        )}
                                     </p>
 
 
                                     <p>
-                                        <strong>Method:</strong>
-                                        ${deposit.method || "N/A"}
+                                        <strong>
+                                            Method:
+                                        </strong>
+
+                                        ${escapeHTML(
+                                            methodText
+                                        )}
                                     </p>
 
 
                                     <p>
-                                        <strong>Reference:</strong>
-                                        ${deposit.reference || "N/A"}
+                                        <strong>
+                                            Reference:
+                                        </strong>
+
+                                        ${escapeHTML(
+                                            deposit.reference ||
+                                            "N/A"
+                                        )}
                                     </p>
 
 
                                     <p>
-                                        <strong>Date:</strong>
-                                        ${dateText}
+                                        <strong>
+                                            Date:
+                                        </strong>
+
+                                        ${escapeHTML(
+                                            dateText
+                                        )}
                                     </p>
 
 
-                                    <span class="deposit-status">
-                                        ${status}
+                                    <p>
+                                        <strong>
+                                            Transaction ID:
+                                        </strong>
+
+                                        ${escapeHTML(
+                                            depositId
+                                        )}
+                                    </p>
+
+
+                                    <span
+                                        class="deposit-status ${statusClass}"
+                                    >
+                                        ${escapeHTML(
+                                            status
+                                        )}
                                     </span>
 
                                 </div>
@@ -377,23 +694,30 @@ function loadDeposits() {
                                 <div class="deposit-actions">
 
                                     ${
-                                        status === "Pending"
+                                        normalizedStatus ===
+                                        "pending"
 
                                         ?
 
                                         `
 
                                             <button
+                                                type="button"
                                                 class="approve-btn"
-                                                data-id="${depositDoc.id}"
+                                                data-id="${escapeHTML(
+                                                    depositId
+                                                )}"
                                             >
                                                 Approve
                                             </button>
 
 
                                             <button
+                                                type="button"
                                                 class="reject-btn"
-                                                data-id="${depositDoc.id}"
+                                                data-id="${escapeHTML(
+                                                    depositId
+                                                )}"
                                             >
                                                 Reject
                                             </button>
@@ -404,8 +728,12 @@ function loadDeposits() {
 
                                         `
 
-                                            <span class="processed-label">
-                                                ${status}
+                                            <span
+                                                class="processed-label"
+                                            >
+                                                ${escapeHTML(
+                                                    status
+                                                )}
                                             </span>
 
                                         `
@@ -452,6 +780,314 @@ function loadDeposits() {
             error
         );
 
+
+        depositList.innerHTML = `
+
+            <p class="error-message">
+                Unable to load deposits.
+            </p>
+
+        `;
+
+    }
+
+}
+
+
+/* =====================================================
+   LOAD RECENT ACTIVITY
+   REAL-TIME
+===================================================== */
+
+function loadRecentActivity() {
+
+    if (!recentActivity) {
+
+        console.log(
+            "Recent Activity element was not found. Skipping."
+        );
+
+        return;
+
+    }
+
+
+    recentActivity.innerHTML = `
+
+        <p class="loading">
+            Loading recent activity...
+        </p>
+
+    `;
+
+
+    /* =============================================
+       STOP PREVIOUS LISTENER
+    ============================================== */
+
+    if (
+        unsubscribeRecentActivity
+    ) {
+
+        unsubscribeRecentActivity();
+
+        unsubscribeRecentActivity =
+            null;
+
+    }
+
+
+    try {
+
+        /*
+           Get all deposits and sort them locally.
+           This avoids requiring a Firestore index.
+        */
+
+        const depositsQuery =
+            query(
+                collection(
+                    db,
+                    "deposits"
+                )
+            );
+
+
+        unsubscribeRecentActivity =
+            onSnapshot(
+
+                depositsQuery,
+
+                function (snapshot) {
+
+                    if (
+                        snapshot.empty
+                    ) {
+
+                        recentActivity.innerHTML = `
+
+                            <p class="empty-history">
+                                No recent activity.
+                            </p>
+
+                        `;
+
+                        return;
+
+                    }
+
+
+                    const activities = [];
+
+
+                    snapshot.forEach(
+                        function (depositDoc) {
+
+                            const deposit =
+                                depositDoc.data();
+
+
+                            activities.push({
+
+                                id:
+                                    depositDoc.id,
+
+                                data:
+                                    deposit
+
+                            });
+
+                        }
+                    );
+
+
+                    /* =================================
+                       SORT NEWEST FIRST
+                    ================================== */
+
+                    activities.sort(
+                        function (a, b) {
+
+                            const dateA =
+                                a.data.createdAt &&
+                                typeof a.data.createdAt.toMillis ===
+                                    "function"
+
+                                    ? a.data.createdAt.toMillis()
+
+                                    : 0;
+
+
+                            const dateB =
+                                b.data.createdAt &&
+                                typeof b.data.createdAt.toMillis ===
+                                    "function"
+
+                                    ? b.data.createdAt.toMillis()
+
+                                    : 0;
+
+
+                            return dateB - dateA;
+
+                        }
+                    );
+
+
+                    /*
+                       Only show latest 10 activities.
+                    */
+
+                    const latestActivities =
+                        activities.slice(
+                            0,
+                            10
+                        );
+
+
+                    recentActivity.innerHTML =
+                        "";
+
+
+                    latestActivities.forEach(
+                        function (activity) {
+
+                            const deposit =
+                                activity.data;
+
+
+                            const status =
+                                deposit.status ||
+                                "Pending";
+
+
+                            const normalizedStatus =
+                                String(
+                                    status
+                                ).toLowerCase();
+
+
+                            let statusClass =
+                                "pending";
+
+
+                            if (
+                                normalizedStatus ===
+                                "approved"
+                            ) {
+
+                                statusClass =
+                                    "approved";
+
+                            }
+
+
+                            else if (
+                                normalizedStatus ===
+                                "rejected"
+                            ) {
+
+                                statusClass =
+                                    "rejected";
+
+                            }
+
+
+                            const activityItem =
+                                document.createElement(
+                                    "div"
+                                );
+
+
+                            activityItem.className =
+                                "recent-activity-item";
+
+
+                            activityItem.innerHTML = `
+
+                                <div
+                                    class="activity-info"
+                                >
+
+                                    <strong>
+                                        Deposit
+                                    </strong>
+
+
+                                    <p>
+                                        ${formatMoney(
+                                            deposit.amount
+                                        )}
+                                    </p>
+
+
+                                    <small>
+                                        ${escapeHTML(
+                                            deposit.userEmail ||
+                                            deposit.userId ||
+                                            "Customer"
+                                        )}
+                                    </small>
+
+
+                                    <small>
+                                        ${escapeHTML(
+                                            formatDate(
+                                                deposit.createdAt
+                                            )
+                                        )}
+                                    </small>
+
+                                </div>
+
+
+                                <span
+                                    class="deposit-status ${statusClass}"
+                                >
+                                    ${escapeHTML(
+                                        status
+                                    )}
+                                </span>
+
+                            `;
+
+
+                            recentActivity.appendChild(
+                                activityItem
+                            );
+
+                        }
+                    );
+
+                },
+
+                function (error) {
+
+                    console.error(
+                        "Recent activity listener error:",
+                        error
+                    );
+
+
+                    recentActivity.innerHTML = `
+
+                        <p class="error-message">
+                            Unable to load recent activity.
+                        </p>
+
+                    `;
+
+                }
+
+            );
+
+    } catch (error) {
+
+        console.error(
+            "Failed to start recent activity:",
+            error
+        );
+
     }
 
 }
@@ -459,6 +1095,7 @@ function loadDeposits() {
 
 /* =====================================================
    LOAD PENDING WITHDRAWAL COUNT
+   REAL-TIME
 ===================================================== */
 
 function loadWithdrawalCount() {
@@ -586,6 +1223,10 @@ async function approveDeposit(
 
     try {
 
+        /* =============================================
+           DEPOSIT REFERENCE
+        ============================================== */
+
         const depositRef =
             doc(
                 db,
@@ -594,141 +1235,200 @@ async function approveDeposit(
             );
 
 
-        const depositSnapshot =
-            await getDoc(
-                depositRef
-            );
+        /*
+           Use a Firestore transaction.
+
+           This is safer because the deposit and
+           customer's balance are handled together.
+        */
+
+        await runTransaction(
+            db,
+            async function (transaction) {
+
+                /* =====================================
+                   GET DEPOSIT
+                ====================================== */
+
+                const depositSnapshot =
+                    await transaction.get(
+                        depositRef
+                    );
 
 
-        if (
-            !depositSnapshot.exists()
-        ) {
+                if (
+                    !depositSnapshot.exists()
+                ) {
 
-            alert(
-                "Deposit was not found."
-            );
+                    throw new Error(
+                        "DEPOSIT_NOT_FOUND"
+                    );
 
-            return;
-
-        }
+                }
 
 
-        const deposit =
-            depositSnapshot.data();
+                const deposit =
+                    depositSnapshot.data();
 
 
-        /* =============================================
-           CHECK STATUS
-        ============================================== */
+                /* =====================================
+                   CHECK STATUS
+                ====================================== */
 
-        if (
-            deposit.status === "Approved"
-        ) {
-
-            alert(
-                "This deposit has already been approved."
-            );
-
-            return;
-
-        }
+                const currentStatus =
+                    String(
+                        deposit.status ||
+                        "Pending"
+                    ).toLowerCase();
 
 
-        if (
-            deposit.status === "Rejected"
-        ) {
+                if (
+                    currentStatus ===
+                    "approved"
+                ) {
 
-            alert(
-                "This deposit has already been rejected."
-            );
+                    throw new Error(
+                        "ALREADY_APPROVED"
+                    );
 
-            return;
-
-        }
-
-
-        /* =============================================
-           USER REFERENCE
-        ============================================== */
-
-        const userRef =
-            doc(
-                db,
-                "users",
-                deposit.userId
-            );
+                }
 
 
-        const userSnapshot =
-            await getDoc(
-                userRef
-            );
+                if (
+                    currentStatus ===
+                    "rejected"
+                ) {
+
+                    throw new Error(
+                        "ALREADY_REJECTED"
+                    );
+
+                }
 
 
-        if (
-            !userSnapshot.exists()
-        ) {
+                /* =====================================
+                   CHECK USER
+                ====================================== */
 
-            alert(
-                "The customer's account could not be found."
-            );
+                if (
+                    !deposit.userId
+                ) {
 
-            return;
+                    throw new Error(
+                        "USER_ID_MISSING"
+                    );
 
-        }
+                }
 
 
-        /* =============================================
-           ADD MONEY TO WALLET
-        ============================================== */
+                const userRef =
+                    doc(
+                        db,
+                        "users",
+                        deposit.userId
+                    );
 
-        await updateDoc(
-            userRef,
-            {
 
-                walletBalance:
-                    increment(
-                        Number(
-                            deposit.amount
-                        )
-                    ),
+                const userSnapshot =
+                    await transaction.get(
+                        userRef
+                    );
 
-                totalEarnings:
-                    increment(
-                        Number(
-                            deposit.amount
-                        )
-                    )
+
+                if (
+                    !userSnapshot.exists()
+                ) {
+
+                    throw new Error(
+                        "USER_NOT_FOUND"
+                    );
+
+                }
+
+
+                /* =====================================
+                   AMOUNT
+                ====================================== */
+
+                const amount =
+                    Number(
+                        deposit.amount
+                    );
+
+
+                if (
+                    !Number.isFinite(
+                        amount
+                    ) ||
+                    amount <= 0
+                ) {
+
+                    throw new Error(
+                        "INVALID_AMOUNT"
+                    );
+
+                }
+
+
+                /* =====================================
+                   UPDATE CUSTOMER BALANCE
+                ====================================== */
+
+                transaction.update(
+                    userRef,
+                    {
+
+                        walletBalance:
+                            increment(
+                                amount
+                            ),
+
+                        totalEarnings:
+                            increment(
+                                amount
+                            )
+
+                    }
+                );
+
+
+                /* =====================================
+                   MARK DEPOSIT APPROVED
+                ====================================== */
+
+                transaction.update(
+                    depositRef,
+                    {
+
+                        status:
+                            "Approved",
+
+                        approvedAt:
+                            new Date(),
+
+                        approvedBy:
+                            currentUser.uid
+
+                    }
+                );
 
             }
         );
 
 
         /* =============================================
-           MARK DEPOSIT APPROVED
+           SUCCESS
         ============================================== */
-
-        await updateDoc(
-            depositRef,
-            {
-
-                status:
-                    "Approved",
-
-                approvedAt:
-                    new Date(),
-
-                approvedBy:
-                    currentUser.uid
-
-            }
-        );
-
 
         alert(
             "Deposit approved successfully."
         );
 
+
+        console.log(
+            "KashVictor deposit approved:",
+            depositId
+        );
 
     } catch (error) {
 
@@ -738,9 +1438,101 @@ async function approveDeposit(
         );
 
 
-        alert(
-            "Unable to approve this deposit."
-        );
+        /* =============================================
+           FRIENDLY ERRORS
+        ============================================== */
+
+        if (
+            error.message ===
+            "DEPOSIT_NOT_FOUND"
+        ) {
+
+            alert(
+                "Deposit was not found."
+            );
+
+        }
+
+
+        else if (
+            error.message ===
+            "ALREADY_APPROVED"
+        ) {
+
+            alert(
+                "This deposit has already been approved."
+            );
+
+        }
+
+
+        else if (
+            error.message ===
+            "ALREADY_REJECTED"
+        ) {
+
+            alert(
+                "This deposit has already been rejected."
+            );
+
+        }
+
+
+        else if (
+            error.message ===
+            "USER_NOT_FOUND"
+        ) {
+
+            alert(
+                "The customer's account could not be found."
+            );
+
+        }
+
+
+        else if (
+            error.message ===
+            "USER_ID_MISSING"
+        ) {
+
+            alert(
+                "This deposit does not have a customer ID."
+            );
+
+        }
+
+
+        else if (
+            error.message ===
+            "INVALID_AMOUNT"
+        ) {
+
+            alert(
+                "This deposit has an invalid amount."
+            );
+
+        }
+
+
+        else if (
+            error.code ===
+            "permission-denied"
+        ) {
+
+            alert(
+                "Firebase denied this action. Check your Firestore security rules."
+            );
+
+        }
+
+
+        else {
+
+            alert(
+                "Unable to approve this deposit. Check the browser console for details."
+            );
+
+        }
 
     }
 
@@ -778,6 +1570,11 @@ async function rejectDeposit(
             );
 
 
+        /*
+           Get the deposit first so we can make sure
+           it has not already been processed.
+        */
+
         const depositSnapshot =
             await getDoc(
                 depositRef
@@ -805,8 +1602,16 @@ async function rejectDeposit(
            CHECK STATUS
         ============================================== */
 
+        const currentStatus =
+            String(
+                deposit.status ||
+                "Pending"
+            ).toLowerCase();
+
+
         if (
-            deposit.status === "Approved"
+            currentStatus ===
+            "approved"
         ) {
 
             alert(
@@ -819,7 +1624,8 @@ async function rejectDeposit(
 
 
         if (
-            deposit.status === "Rejected"
+            currentStatus ===
+            "rejected"
         ) {
 
             alert(
@@ -832,30 +1638,107 @@ async function rejectDeposit(
 
 
         /* =============================================
-           REJECT
+           MARK REJECTED
         ============================================== */
 
-        await updateDoc(
-            depositRef,
-            {
+        /*
+           We only change the deposit status.
 
-                status:
-                    "Rejected",
+           IMPORTANT:
+           We DO NOT subtract money from the
+           customer's wallet because a rejected
+           deposit was never added.
+        */
 
-                rejectedAt:
-                    new Date(),
+        await runTransaction(
+            db,
+            async function (transaction) {
 
-                rejectedBy:
-                    currentUser.uid
+                const latestSnapshot =
+                    await transaction.get(
+                        depositRef
+                    );
+
+
+                if (
+                    !latestSnapshot.exists()
+                ) {
+
+                    throw new Error(
+                        "DEPOSIT_NOT_FOUND"
+                    );
+
+                }
+
+
+                const latestDeposit =
+                    latestSnapshot.data();
+
+
+                const latestStatus =
+                    String(
+                        latestDeposit.status ||
+                        "Pending"
+                    ).toLowerCase();
+
+
+                if (
+                    latestStatus ===
+                    "approved"
+                ) {
+
+                    throw new Error(
+                        "ALREADY_APPROVED"
+                    );
+
+                }
+
+
+                if (
+                    latestStatus ===
+                    "rejected"
+                ) {
+
+                    throw new Error(
+                        "ALREADY_REJECTED"
+                    );
+
+                }
+
+
+                transaction.update(
+                    depositRef,
+                    {
+
+                        status:
+                            "Rejected",
+
+                        rejectedAt:
+                            new Date(),
+
+                        rejectedBy:
+                            currentUser.uid
+
+                    }
+                );
 
             }
         );
 
 
+        /* =============================================
+           SUCCESS
+        ============================================== */
+
         alert(
-            "Deposit rejected."
+            "Deposit rejected successfully."
         );
 
+
+        console.log(
+            "KashVictor deposit rejected:",
+            depositId
+        );
 
     } catch (error) {
 
@@ -865,9 +1748,61 @@ async function rejectDeposit(
         );
 
 
-        alert(
-            "Unable to reject this deposit."
-        );
+        if (
+            error.message ===
+            "DEPOSIT_NOT_FOUND"
+        ) {
+
+            alert(
+                "Deposit was not found."
+            );
+
+        }
+
+
+        else if (
+            error.message ===
+            "ALREADY_APPROVED"
+        ) {
+
+            alert(
+                "This deposit has already been approved."
+            );
+
+        }
+
+
+        else if (
+            error.message ===
+            "ALREADY_REJECTED"
+        ) {
+
+            alert(
+                "This deposit has already been rejected."
+            );
+
+        }
+
+
+        else if (
+            error.code ===
+            "permission-denied"
+        ) {
+
+            alert(
+                "Firebase denied this action. Check your Firestore security rules."
+            );
+
+        }
+
+
+        else {
+
+            alert(
+                "Unable to reject this deposit. Check the browser console for details."
+            );
+
+        }
 
     }
 
@@ -884,23 +1819,33 @@ if (depositList) {
         "click",
         function (event) {
 
+            const clickedElement =
+                event.target;
+
+
             /* =========================================
                APPROVE
             ========================================== */
 
             if (
-                event.target.classList.contains(
+                clickedElement.classList.contains(
                     "approve-btn"
                 )
             ) {
 
                 const depositId =
-                    event.target.dataset.id;
+                    clickedElement.dataset.id;
 
 
-                approveDeposit(
+                if (
                     depositId
-                );
+                ) {
+
+                    approveDeposit(
+                        depositId
+                    );
+
+                }
 
             }
 
@@ -910,18 +1855,24 @@ if (depositList) {
             ========================================== */
 
             if (
-                event.target.classList.contains(
+                clickedElement.classList.contains(
                     "reject-btn"
                 )
             ) {
 
                 const depositId =
-                    event.target.dataset.id;
+                    clickedElement.dataset.id;
 
 
-                rejectDeposit(
+                if (
                     depositId
-                );
+                ) {
+
+                    rejectDeposit(
+                        depositId
+                    );
+
+                }
 
             }
 
@@ -941,9 +1892,16 @@ if (refreshBtn) {
         "click",
         function () {
 
+            console.log(
+                "Refreshing KashVictor admin dashboard..."
+            );
+
+
             loadDeposits();
 
             loadWithdrawalCount();
+
+            loadRecentActivity();
 
         }
     );
@@ -977,7 +1935,7 @@ if (logoutBtn) {
             try {
 
                 /* =====================================
-                   STOP LISTENERS
+                   STOP DEPOSIT LISTENER
                 ====================================== */
 
                 if (
@@ -992,6 +1950,10 @@ if (logoutBtn) {
                 }
 
 
+                /* =====================================
+                   STOP WITHDRAWAL LISTENER
+                ====================================== */
+
                 if (
                     unsubscribeWithdrawalCount
                 ) {
@@ -999,6 +1961,22 @@ if (logoutBtn) {
                     unsubscribeWithdrawalCount();
 
                     unsubscribeWithdrawalCount =
+                        null;
+
+                }
+
+
+                /* =====================================
+                   STOP ACTIVITY LISTENER
+                ====================================== */
+
+                if (
+                    unsubscribeRecentActivity
+                ) {
+
+                    unsubscribeRecentActivity();
+
+                    unsubscribeRecentActivity =
                         null;
 
                 }
@@ -1062,6 +2040,15 @@ window.addEventListener(
 
         }
 
+
+        if (
+            unsubscribeRecentActivity
+        ) {
+
+            unsubscribeRecentActivity();
+
+        }
+
     }
 );
 
@@ -1071,5 +2058,5 @@ window.addEventListener(
 ===================================================== */
 
 console.log(
-    "KashVictor admin dashboard loaded successfully."
+    "KashVictor Firebase admin dashboard loaded successfully."
 );

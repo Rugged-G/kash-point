@@ -1,7 +1,7 @@
 /* =====================================================
    KASHVICTOR - DEPOSIT JAVASCRIPT
    FIREBASE VERSION
-   REAL-TIME DEPOSIT HISTORY
+   REAL-TIME DEPOSIT HISTORY + RECENT ACTIVITY
 ===================================================== */
 
 
@@ -136,7 +136,9 @@ onAuthStateChanged(
 async function loadBalance() {
 
     if (!currentUser) {
+
         return;
+
     }
 
 
@@ -162,12 +164,14 @@ async function loadBalance() {
                 "Customer account was not found in Firestore."
             );
 
+
             if (currentBalance) {
 
                 currentBalance.textContent =
                     formatMoney(0);
 
             }
+
 
             return;
 
@@ -269,6 +273,7 @@ function formatDepositDate(timestamp) {
             error
         );
 
+
         return "Date unavailable";
 
     }
@@ -329,7 +334,8 @@ function loadDepositHistory() {
 
         unsubscribeHistory();
 
-        unsubscribeHistory = null;
+        unsubscribeHistory =
+            null;
 
     }
 
@@ -420,7 +426,7 @@ function loadDepositHistory() {
 
                 /* =================================
                    SORT NEWEST FIRST
-                   
+
                    This replaces Firestore orderBy()
                 ================================== */
 
@@ -430,15 +436,27 @@ function loadDepositHistory() {
                         const dateA =
                             a.data.createdAt &&
                             typeof a.data.createdAt.toMillis === "function"
-                                ? a.data.createdAt.toMillis()
-                                : 0;
+
+                                ?
+
+                            a.data.createdAt.toMillis()
+
+                                :
+
+                            0;
 
 
                         const dateB =
                             b.data.createdAt &&
                             typeof b.data.createdAt.toMillis === "function"
-                                ? b.data.createdAt.toMillis()
-                                : 0;
+
+                                ?
+
+                            b.data.createdAt.toMillis()
+
+                                :
+
+                            0;
 
 
                         return dateB - dateA;
@@ -1068,7 +1086,7 @@ if (depositForm) {
 
 
                 /* =====================================
-                   SAVE TO FIRESTORE
+                   SAVE DEPOSIT TO FIRESTORE
                 ====================================== */
 
                 const depositRef =
@@ -1085,6 +1103,65 @@ if (depositForm) {
                     "KashVictor deposit created:",
                     depositRef.id
                 );
+
+
+                /* =====================================
+                   CREATE RECENT ACTIVITY
+                   
+                   This creates:
+                   
+                   users
+                   └── USER_UID
+                       └── activities
+                           └── ACTIVITY_ID
+                ====================================== */
+
+                try {
+
+                    await addDoc(
+                        collection(
+                            db,
+                            "users",
+                            currentUser.uid,
+                            "activities"
+                        ),
+                        {
+
+                            title:
+                                "Deposit Submitted",
+
+                            description:
+                                `Your ${formatMoney(amount)} deposit has been submitted and is awaiting admin approval.`,
+
+                            type:
+                                "deposit",
+
+                            amount:
+                                amount,
+
+                            direction:
+                                "credit",
+
+                            createdAt:
+                                serverTimestamp()
+
+                        }
+                    );
+
+
+                    console.log(
+                        "Recent deposit activity created successfully."
+                    );
+
+
+                } catch (activityError) {
+
+                    console.error(
+                        "Could not create deposit activity:",
+                        activityError
+                    );
+
+                }
 
 
                 /* =====================================
@@ -1135,9 +1212,8 @@ if (depositForm) {
                 /* =====================================
                    HISTORY NOTE
                    
-                   onSnapshot() will automatically
-                   detect the new deposit and add it
-                   to the history.
+                   onSnapshot() automatically detects
+                   the new deposit.
                 ====================================== */
 
                 console.log(
@@ -1271,4 +1347,8 @@ formInputs.forEach(
 
 console.log(
     "KashVictor Firebase deposit page loaded successfully."
+);
+
+console.log(
+    "Recent Activity support is enabled."
 );
